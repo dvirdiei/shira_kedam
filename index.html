@@ -17,7 +17,7 @@
 html{scroll-behavior:smooth}
 html{background:var(--cream)}
 /* רקע קבוע לכל האתר: התמונה מתיקיית mida, עם שכבה בהירה עדינה לקריאות */
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(250,246,239,.40),rgba(250,246,239,.28)),url("mida/field-web.jpg") center bottom/cover no-repeat}
+body::before{content:"";position:fixed;inset:0;height:100vh;height:100lvh;z-index:-1;background:linear-gradient(rgba(250,246,239,.40),rgba(250,246,239,.28)),url("mida/field-web.jpg") center bottom/cover no-repeat}
 body{background:transparent;color:var(--brown);font-family:'Heebo',sans-serif;font-weight:300;overflow-x:hidden}
 a{color:inherit}
 .wrap{padding-inline:clamp(20px,5vw,72px);max-width:1440px;margin-inline:auto}
@@ -40,6 +40,8 @@ nav a:hover::after,nav a.active::after{width:100%}
 
 /* ===== פתיח ===== */
 .hero{min-height:100vh;display:grid;place-items:center;text-align:center;padding:120px clamp(20px,5vw,72px) 90px;position:relative;overflow:clip}
+/* the opening carries its own copy of the field, so the photo always reaches the brown strip (iPhone Safari sizes fixed backgrounds to the small viewport and left a gap) */
+.hero{background:linear-gradient(rgba(250,246,239,.40),rgba(250,246,239,.28)),url("mida/field-web.jpg") center bottom/cover no-repeat}
 
 /* ===== לוגו מונפש בפתיח (SVG, צבע חום אחיד) ===== */
 .logo-hero{margin:0 auto;width:clamp(180px,21vw,260px);line-height:0}
