@@ -166,7 +166,7 @@ html.modal-open{overflow:hidden}
 /* ===== המסע של השמלה: שלוש תחנות בקשתות, מחוברות בקו מקווקו ===== */
 .journey{list-style:none;padding:0;margin:60px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3.5vw,40px);counter-reset:leg}
 .leg{position:relative}
-.leg-pic{position:relative;aspect-ratio:5/6;border-radius:200px 200px 16px 16px;overflow:hidden;box-shadow:0 26px 44px -26px rgba(255,110,90,.45);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.leg-pic{position:relative;aspect-ratio:5/6;border-radius:200px 200px 16px 16px;overflow:hidden;box-shadow:0 26px 40px -30px rgba(74,52,38,.55);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 .leg-pic svg{display:block;width:100%;height:100%}
 .leg:hover .leg-pic{transform:translateY(-6px)}
 /* dashed thread from each stop to the next (right to left, the reading order) */
@@ -692,12 +692,12 @@ html.modal-open{overflow:hidden}
         <div class="leg-pic">
           <svg viewBox="0 0 200 240" role="img" aria-label="דוכן בשוק הבדים, מדפים עמוסים בבדים צבעוניים באור שמש">
             <defs>
-              <linearGradient id="mkSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE27A"/><stop offset=".55" stop-color="#FFB88A"/><stop offset="1" stop-color="#FF8FA3"/></linearGradient>
-              <radialGradient id="mkGlow" cx=".5" cy=".18" r=".7"><stop offset="0" stop-color="#FFFBE0" stop-opacity=".95"/><stop offset="1" stop-color="#FFFBE0" stop-opacity="0"/></radialGradient>
+              <linearGradient id="mkSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAF3E6"/><stop offset=".6" stop-color="#F1E3CB"/><stop offset="1" stop-color="#E9D6B8"/></linearGradient>
+              <radialGradient id="mkGlow" cx=".5" cy=".18" r=".7"><stop offset="0" stop-color="#FFF8E8" stop-opacity=".9"/><stop offset="1" stop-color="#FFF8E8" stop-opacity="0"/></radialGradient>
             </defs>
             <rect width="200" height="240" fill="url(#mkSky)"/>
             <rect width="200" height="240" fill="url(#mkGlow)"/>
-            <g stroke="#FFFBE0" stroke-width="5" opacity=".35"><path d="M100 0 L40 120 M100 0 L100 130 M100 0 L160 120"/></g>
+            <g stroke="#FFF8E8" stroke-width="5" opacity=".55"><path d="M100 0 L40 120 M100 0 L100 130 M100 0 L160 120"/></g>
             <!-- awning -->
             <rect x="18" y="34" width="164" height="24" fill="#FFF7E8"/>
             <g fill="#FF4F6D"><rect x="18" y="34" width="20.5" height="24"/><rect x="59" y="34" width="20.5" height="24"/><rect x="100" y="34" width="20.5" height="24"/><rect x="141" y="34" width="20.5" height="24"/></g>
@@ -733,7 +733,7 @@ html.modal-open{overflow:hidden}
             <rect x="98" y="152" width="66" height="16" rx="8" fill="#22C3B4"/><ellipse cx="98" cy="160" rx="5.5" ry="8" fill="#139E91"/><ellipse cx="98" cy="160" rx="2" ry="3" fill="#FFF7E8"/>
             <g fill="#FFF7E8" opacity=".7"><circle cx="52" cy="156" r="1.6"/><circle cx="66" cy="162" r="1.6"/><circle cx="80" cy="155" r="1.6"/></g>
             <path d="M40 152 h40 M106 154 h48" stroke="#fff" stroke-opacity=".45" stroke-width="1.4" stroke-linecap="round"/>
-            <rect x="0" y="206" width="200" height="34" fill="#FFD3A1"/>
+            <rect x="0" y="206" width="200" height="34" fill="#E3D4BC"/>
           </svg>
         </div>
         <div class="leg-text"><span class="leg-n">1</span><h3>שוק הבדים</h3><p>בוחרים את הבד בשוקי הבדים הרבים, בד אחרי בד.</p></div>
@@ -743,16 +743,16 @@ html.modal-open{overflow:hidden}
         <div class="leg-pic">
           <svg viewBox="0 0 200 240" role="img" aria-label="מתפרה קטנה מוארת: מכונת תפירה על שולחן, סלילי חוט ובובת תפירה ליד חלון שמש">
             <defs>
-              <linearGradient id="wsBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C7B8FF"/><stop offset=".55" stop-color="#FFC8DD"/><stop offset="1" stop-color="#FFE3B3"/></linearGradient>
+              <linearGradient id="wsBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4EBDB"/><stop offset=".6" stop-color="#EEE2CD"/><stop offset="1" stop-color="#E7D7BC"/></linearGradient>
               <radialGradient id="wsSun" cx=".5" cy=".6" r=".6"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#FFF4B8"/><stop offset="1" stop-color="#FFD86B"/></radialGradient>
-              <radialGradient id="wsGlow" cx=".5" cy=".25" r=".75"><stop offset="0" stop-color="#FFF6C9" stop-opacity=".9"/><stop offset="1" stop-color="#FFF6C9" stop-opacity="0"/></radialGradient>
+              <radialGradient id="wsGlow" cx=".5" cy=".25" r=".75"><stop offset="0" stop-color="#FFF6DE" stop-opacity=".85"/><stop offset="1" stop-color="#FFF6DE" stop-opacity="0"/></radialGradient>
             </defs>
             <rect width="200" height="240" fill="url(#wsBg)"/>
             <rect width="200" height="240" fill="url(#wsGlow)"/>
             <!-- sunny window and its beam -->
             <path d="M58 36 Q100 4 142 36 V104 H58 Z" fill="url(#wsSun)"/>
             <path d="M58 36 Q100 4 142 36 V104 H58 Z M100 16 V104 M58 66 H142" fill="none" stroke="#2A9D8F" stroke-width="3.2"/>
-            <path d="M62 104 L28 206 H112 L138 104 Z" fill="#FFF6C9" opacity=".55"/>
+            <path d="M62 104 L28 206 H112 L138 104 Z" fill="#FFF8E6" opacity=".6"/>
             <!-- shelf with spools -->
             <rect x="148" y="70" width="40" height="3" fill="#2A9D8F"/>
             <rect x="152" y="58" width="7" height="12" rx="1" fill="#FF4F6D"/><rect x="163" y="58" width="7" height="12" rx="1" fill="#3D7BFF"/><rect x="174" y="58" width="7" height="12" rx="1" fill="#FFC21A"/>
@@ -780,7 +780,7 @@ html.modal-open{overflow:hidden}
             <rect x="72" y="80" width="6" height="10" rx="1" fill="#FF4F6D"/><path d="M71 80 h8 M71 90 h8" stroke="#1B2A6B" stroke-width="1.4"/>
             <!-- scissors -->
             <g fill="none" stroke="#FF3D7F" stroke-width="1.8"><circle cx="122" cy="154" r="3"/><circle cx="130" cy="154" r="3"/><path d="M124 151 L136 143 M128 151 L140 145" stroke="#1B4965"/></g>
-            <rect x="0" y="206" width="200" height="34" fill="#FFC9A8"/>
+            <rect x="0" y="206" width="200" height="34" fill="#DCCFB6"/>
           </svg>
         </div>
         <div class="leg-text"><span class="leg-n">2</span><h3>המתפרה</h3><p>תופרות ייחודיות, במתפרה קטנה בדרום וייטנאם.</p></div>
@@ -790,8 +790,8 @@ html.modal-open{overflow:hidden}
         <div class="leg-pic">
           <svg viewBox="0 0 200 240" role="img" aria-label="אונייה עם מכולות צבעוניות שטה בים טורקיז מתחת לשמש, בדרך לארץ">
             <defs>
-              <linearGradient id="shSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6EC8FF"/><stop offset=".6" stop-color="#BEE9FF"/><stop offset="1" stop-color="#FFE9A8"/></linearGradient>
-              <radialGradient id="shSun" cx=".7" cy=".28" r=".42"><stop offset="0" stop-color="#FFF8D2"/><stop offset=".3" stop-color="#FFE066" stop-opacity=".9"/><stop offset="1" stop-color="#FFE066" stop-opacity="0"/></radialGradient>
+              <linearGradient id="shSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6EDDD"/><stop offset=".6" stop-color="#F3E3C6"/><stop offset="1" stop-color="#EBD3A8"/></linearGradient>
+              <radialGradient id="shSun" cx=".7" cy=".28" r=".42"><stop offset="0" stop-color="#FFF8E2"/><stop offset=".3" stop-color="#F6D28A" stop-opacity=".7"/><stop offset="1" stop-color="#F6D28A" stop-opacity="0"/></radialGradient>
               <linearGradient id="shSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2EE6D6"/><stop offset="1" stop-color="#0C8DA6"/></linearGradient>
             </defs>
             <rect width="200" height="240" fill="url(#shSky)"/>
