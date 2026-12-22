@@ -144,6 +144,17 @@ form{background:var(--sand);padding:clamp(24px,4vw,48px);border-radius:24px;disp
 form .btn{justify-self:start}
 .note{font-size:14px;color:var(--olive);min-height:20px}
 
+/* ===== ניווט בין הקטעים (GSAP ScrollToPlugin, לפי https://codepen.io/GreenSock/pen/LZOMKY) =====
+   כפתורים בקפסולה צפה בתחתית המסך: מופיעה אחרי הפתיח ומסמנת את הקטע הנוכחי */
+.kd-sections{position:fixed;bottom:18px;left:50%;z-index:60;display:flex;gap:4px;padding:5px;border-radius:999px;
+  background:rgba(250,246,239,.88);backdrop-filter:blur(8px);border:1px solid rgba(139,94,60,.25);box-shadow:0 14px 30px -14px rgba(74,52,38,.45);
+  transform:translate(-50%,140%);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .35s}
+.kd-sections.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.kd-sections button{font:inherit;font-size:15px;padding:9px 18px;border-radius:999px;border:1px solid transparent;background:transparent;color:var(--brown);cursor:pointer;white-space:nowrap;transition:background-color .25s,color .25s}
+.kd-sections button:hover{background:rgba(139,94,60,.12)}
+.kd-sections button.on{background:var(--olive);color:var(--cream)}
+.kd-sections button:focus-visible{outline:2px solid var(--olive);outline-offset:2px}
+@media(max-width:600px){.kd-sections{bottom:12px}.kd-sections button{font-size:13px;padding:8px 12px}}
 footer{background:var(--ink);color:var(--sand);padding:56px 0 34px}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
 footer nav{font-size:15px}
@@ -815,6 +826,13 @@ html.modal-open{overflow:hidden}
   </form>
 </section>
 
+<!-- ניווט בין הקטעים -->
+<nav class="kd-sections" id="kd-sections" aria-label="מעבר בין הקטעים">
+  <button type="button" data-goto="#collection">הקולקציה</button>
+  <button type="button" data-goto="#story">הסיפור שלנו</button>
+  <button type="button" data-goto="#contact">צור קשר</button>
+</nav>
+
 <footer>
   <div class="wrap">
     <div class="foot">
@@ -857,6 +875,7 @@ html.modal-open{overflow:hidden}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
 <script>
 (function(){
   document.getElementById('f').addEventListener('submit',function(e){
@@ -864,6 +883,33 @@ html.modal-open{overflow:hidden}
   });
 
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ===== ניווט בין הקטעים: גלילה חלקה עם GSAP ScrollToPlugin =====
+  var secNav=document.getElementById('kd-sections');
+  var secBtns=[].slice.call(secNav.querySelectorAll('[data-goto]'));
+  if(window.gsap&&window.ScrollToPlugin) gsap.registerPlugin(ScrollToPlugin);
+  secBtns.forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var target=document.querySelector(btn.dataset.goto);
+      if(window.gsap&&window.ScrollToPlugin&&!reduce){
+        gsap.to(window,{duration:1,ease:'power2.inOut',scrollTo:{y:target,offsetY:10}});
+      } else {
+        target.scrollIntoView({behavior:reduce?'auto':'smooth'});
+      }
+    });
+  });
+  // מופיע אחרי הפתיח, ומסמן את הקטע שנמצאים בו
+  function syncSecNav(){
+    var y=window.scrollY, h=document.querySelector('.hero').offsetHeight;
+    secNav.classList.toggle('show', y>h*0.6);
+    var mid=y+window.innerHeight*0.4, cur=null;
+    secBtns.forEach(function(b){ var t=document.querySelector(b.dataset.goto); if(t.getBoundingClientRect().top+y<=mid) cur=b; });
+    secBtns.forEach(function(b){ b.classList.toggle('on',b===cur); if(b===cur) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current'); });
+  }
+  var secTick=false;
+  window.addEventListener('scroll',function(){ if(!secTick){ secTick=true; requestAnimationFrame(function(){ secTick=false; syncSecNav(); }); } },{passive:true});
+  window.addEventListener('resize',syncSecNav);
+  syncSecNav();
 
   // ===== חלון הדמיית תלת-ממד =====
   // הקבצים נטענים כסקריפטים רגילים (ולא module), כדי שההדמיה תעבוד גם כשפותחים את האתר ישירות מהתיקייה
