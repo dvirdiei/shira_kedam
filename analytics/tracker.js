@@ -333,19 +333,19 @@
       style.id = 'kd-cookie-style';
       style.textContent =
         '.kd-cookie{position:fixed;inset:auto 16px 16px 16px;z-index:90;max-width:700px;margin-inline:auto;' +
-        'background:rgba(250,246,239,.96);backdrop-filter:blur(8px);color:#4A3426;' +
+        'background:rgba(250,246,239,.96);backdrop-filter:blur(8px);color:var(--brown,#2A201A);' +
         'border:1px solid rgba(139,94,60,.32);border-radius:20px;padding:18px 22px;' +
         'box-shadow:0 24px 48px -20px rgba(43,29,21,.45);display:flex;align-items:center;' +
         'justify-content:space-between;gap:18px;font-family:"Heebo",sans-serif}' +
         '.kd-cookie-txt{font-size:14px;line-height:1.6}' +
         '.kd-cookie-txt strong{font-family:"Frank Ruhl Libre",serif;font-weight:500;font-size:17px;display:flex;align-items:center;gap:8px;margin-bottom:4px}' +
         '.kd-cookie-ico{width:1.75em;height:1.4em;flex-shrink:0}' +
-        '.kd-cookie-txt a{color:#5C6B4A;text-decoration:underline;text-underline-offset:3px}' +
+        '.kd-cookie-txt a{color:var(--clay,#6B4630);text-decoration:underline;text-underline-offset:3px}' +
         '.kd-cookie-actions{display:flex;gap:10px;flex-shrink:0}' +
         '.kd-cookie-btn{padding:10px 22px;border-radius:999px;font:inherit;font-size:14.5px;cursor:pointer;transition:background .25s,color .25s}' +
-        '.kd-cookie-btn.ok{background:#5C6B4A;color:#FAF6EF;border:1px solid #5C6B4A}' +
-        '.kd-cookie-btn.ok:hover{background:#4A3426;border-color:#4A3426}' +
-        '.kd-cookie-btn.no{background:transparent;color:#5C6B4A;border:1px solid rgba(92,107,74,.55)}' +
+        '.kd-cookie-btn.ok{background:var(--machine,#1E1814);color:var(--cream,#F4EDE1);border:1px solid var(--gold,#B8925A)}' +
+        '.kd-cookie-btn.ok:hover{background:var(--clay,#6B4630)}' +
+        '.kd-cookie-btn.no{background:transparent;color:var(--machine,#1E1814);border:1px solid rgba(30,24,20,.45)}' +
         '.kd-cookie-btn.no:hover{background:#EFE6D6}' +
         '@media(max-width:600px){.kd-cookie{flex-direction:column;text-align:center}.kd-cookie-txt strong{justify-content:center}.kd-cookie-actions{justify-content:center}}';
       document.head.appendChild(style);

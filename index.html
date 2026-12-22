@@ -14,12 +14,12 @@
 <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="mida/kedem-vintage-sewing-workshop-2000.webp" media="(orientation: landscape) and (min-width: 1367px), (orientation: landscape) and (min-resolution: 1.5dppx), (orientation: portrait) and (min-width: 901px)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500&family=Heebo:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/palette.css">
 <link rel="stylesheet" href="css/forms.css">
 <link rel="stylesheet" href="shop/shop.css">
 <style>
 :root{
-  --cream:#FAF6EF; --sand:#EDE4D3; --brown:#3A281D; --clay:#87562F;
-  --olive:#4E5D3A; --sage:#A9B79A; --ink:#241811; --gold:#B8925A;
+  /* הצבעים עצמם מוגדרים ב-css/palette.css */
   /* תמונת הרקע: סדנת התפירה. WebP בגודל שמתאים למסך, JPG לדפדפנים ישנים,
      ותמונה זעירה ומטושטשת שמופיעה מיד עד שהתמונה המלאה נטענת */
   --photo-jpg:url("mida/kedem-vintage-sewing-workshop.jpg");
@@ -39,24 +39,23 @@ body{background:transparent;color:var(--brown);font-family:'Heebo',sans-serif;fo
 a{color:inherit}
 .wrap{padding-inline:clamp(20px,5vw,72px);max-width:1440px;margin-inline:auto}
 h2{font-family:'Frank Ruhl Libre',serif;font-weight:400;font-size:clamp(34px,4.4vw,60px);line-height:1.12}
-.eyebrow{display:inline-flex;align-items:center;gap:12px;color:var(--olive);font-size:15px;letter-spacing:.12em;margin-bottom:22px}
-.eyebrow::before{content:"";width:40px;height:1px;background:var(--olive)}
-.btn{display:inline-block;padding:15px 34px;border-radius:999px;font-size:16px;text-decoration:none;transition:transform .3s,background .3s,color .3s;border:1px solid var(--olive);cursor:pointer;font-family:inherit}
-.btn.fill{background:var(--olive);color:var(--cream)}
-.btn.fill:hover{background:var(--brown);border-color:var(--brown);transform:translateY(-2px)}
-.btn.line{color:var(--olive);background:rgba(250,246,239,.9);border-color:var(--olive)}
+.eyebrow{display:inline-flex;align-items:center;gap:12px;color:var(--clay);font-size:15px;letter-spacing:.12em;margin-bottom:22px}
+.eyebrow::before{content:"";width:40px;height:1.5px;background:var(--gold)}
+.btn{display:inline-block;padding:15px 34px;border-radius:999px;font-size:16px;text-decoration:none;transition:transform .3s,background .3s,color .3s;border:1px solid var(--machine);cursor:pointer;font-family:inherit}
+.btn.fill{background:var(--machine);color:var(--cream);border-color:var(--gold)}
+.btn.fill:hover{background:var(--clay);border-color:var(--gold-light);transform:translateY(-2px)}
+.btn.line{color:var(--machine);background:rgba(244,237,225,.92);border-color:var(--machine)}
 .hero .btn{box-shadow:0 10px 26px -12px rgba(36,24,17,.55)}
-/* הכפתור הראשי: זהב-קרמל כמו אור הנרות, בולט על הרקע החם */
-.hero .btn.fill{background:linear-gradient(135deg,#9A6733,#7A4C22);border-color:#C9A26A;color:#FFF8EC;text-shadow:0 1px 1px rgba(36,24,17,.35)}
-.hero .btn.fill:hover{background:linear-gradient(135deg,#7A4C22,#5E3917);border-color:#C9A26A}
-.btn.line:hover{background:var(--olive);color:var(--cream)}
+/* הכפתור הראשי: שחור המכונה עם מסגרת זהב, כמו העיטורים עליה */
+.hero .btn.fill{box-shadow:0 10px 26px -12px rgba(23,18,15,.65),inset 0 0 0 1px rgba(217,188,136,.35)}
+.btn.line:hover{background:var(--machine);color:var(--cream)}
 
 /* ניווט */
 header{position:absolute;inset:0 0 auto 0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:28px clamp(20px,5vw,72px)}
 .logo{font-family:'Frank Ruhl Libre',serif;font-size:30px;letter-spacing:.04em;text-decoration:none}
 nav{display:flex;gap:36px;font-size:16px}
 nav a{text-decoration:none;position:relative;padding-bottom:4px}
-nav a::after{content:"";position:absolute;right:0;bottom:0;height:1px;width:0;background:var(--olive);transition:width .35s}
+nav a::after{content:"";position:absolute;right:0;bottom:0;height:1px;width:0;background:var(--gold);transition:width .35s}
 nav a:hover::after,nav a.active::after{width:100%}
 
 /* ===== פתיח ===== */
@@ -80,12 +79,12 @@ nav a:hover::after,nav a.active::after{width:100%}
 .text::before{content:"";position:absolute;inset:-56px -80px;z-index:-1;background:radial-gradient(closest-side,rgba(252,248,240,.96),rgba(250,244,232,.78) 58%,rgba(250,240,222,0));filter:blur(10px)}
 /* זוהר: הילה חמה כמו אור נר סביב הלוגו והטקסט בפתיח */
 .kd-logo{filter:drop-shadow(0 0 1px rgba(250,246,239,.95)) drop-shadow(0 0 16px rgba(255,238,206,.85))}
-.hero .eyebrow{color:var(--olive);font-weight:400;text-shadow:0 0 10px rgba(252,248,240,1),0 0 22px rgba(252,248,240,.9)}
+.hero .eyebrow{color:var(--clay);font-weight:400;text-shadow:0 0 10px rgba(252,248,240,1),0 0 22px rgba(252,248,240,.9)}
 .hero .eyebrow::before{background:var(--gold);height:1.5px}
 h1{font-family:'Frank Ruhl Libre',serif;font-weight:400;font-size:clamp(44px,6.2vw,92px);line-height:1.08}
-h1 em{font-style:normal;color:var(--olive)}
+h1 em{font-style:normal;color:var(--gold-deep)}
 /* סלוגן: ירוק זית (שונה מצבע הלוגו), הדפס חד עדין במקום זוהר, וקווים דקים משני הצדדים */
-.sub{margin:26px auto 0;display:flex;align-items:center;justify-content:center;gap:18px;font-size:24px;line-height:1.5;max-width:560px;color:#3D4A2C;font-weight:500;letter-spacing:.03em;
+.sub{margin:26px auto 0;display:flex;align-items:center;justify-content:center;gap:18px;font-size:24px;line-height:1.5;max-width:560px;color:var(--clay);font-weight:500;letter-spacing:.03em;
   text-shadow:0 0 2px rgba(252,248,240,1),0 0 12px rgba(252,248,240,.95),0 0 26px rgba(255,238,206,.8)}
 .sub::before,.sub::after{content:"";width:clamp(22px,5vw,44px);height:1.5px;background:var(--gold);opacity:.9;flex:none}
 @media(max-width:600px){.sub{font-size:clamp(16px,4.7vw,20px);gap:10px;white-space:nowrap;letter-spacing:.01em}.sub::before,.sub::after{width:16px}}
@@ -95,10 +94,10 @@ h1 em{font-style:normal;color:var(--olive)}
 @keyframes grow{0%{transform:scaleY(0)}60%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
 
 /* ===== פס רץ ===== */
-.marq{overflow:hidden;background:var(--clay);color:var(--cream);padding:22px 0;direction:ltr;white-space:nowrap}
+.marq{overflow:hidden;background:var(--machine);color:var(--cream);border-block:1px solid rgba(184,146,90,.45);padding:22px 0;direction:ltr;white-space:nowrap}
 .marq .track{display:inline-flex;gap:56px;animation:marq 36s linear infinite;padding-inline-end:56px}
 .marq span{font-family:'Frank Ruhl Libre',serif;font-size:26px;direction:rtl;display:inline-flex;align-items:center;gap:56px}
-.marq span::after{content:"✦";font-size:14px;color:var(--sand)}
+.marq span::after{content:"✦";font-size:14px;color:var(--gold)}
 @keyframes marq{to{transform:translateX(-50%)}}
 
 /* ===== הסיפור ===== */
@@ -116,7 +115,7 @@ h1 em{font-style:normal;color:var(--olive)}
 /* ===== קולקציה ===== */
 .coll{padding-block:clamp(70px,10vw,130px);background:rgba(239,230,214,.64);backdrop-filter:blur(5px)}
 .coll-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:54px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(14px,3vw,26px);max-width:760px;margin-inline:auto}
+.grid{display:grid;grid-template-columns:1fr;gap:clamp(56px,8vw,96px);max-width:min(560px,100%);margin-inline:auto}
 .card{text-decoration:none;display:block}
 .pic{position:relative;aspect-ratio:3/4;border-radius:200px 200px 16px 16px;overflow:hidden;background:var(--bg);display:flex;justify-content:center;padding-top:9%;transition:transform .6s cubic-bezier(.2,.7,.2,1),box-shadow .6s;--hanger:#8B5E3C}
 .pic svg{width:56%;height:auto;transform-origin:50% 4%;filter:drop-shadow(0 12px 10px rgba(74,52,38,.25))}
@@ -125,39 +124,39 @@ h1 em{font-style:normal;color:var(--olive)}
 @keyframes cardsway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 .meta{display:flex;justify-content:space-between;align-items:baseline;margin-top:18px;font-size:17px}
 .meta b{font-family:'Frank Ruhl Libre',serif;font-weight:400;font-size:22px}
-.meta span{color:var(--olive)}
+.meta span{color:var(--clay);font-weight:400}
 
 /* ===== ערכים ===== */
 .values{padding-block:clamp(70px,10vw,130px);display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:48px}
 .val{border-top:1px solid rgba(74,52,38,.25);padding-top:26px}
-.val .n{font-family:'Frank Ruhl Libre',serif;font-size:44px;color:var(--olive)}
+.val .n{font-family:'Frank Ruhl Libre',serif;font-size:44px;color:var(--gold-deep)}
 .val h3{font-family:'Frank Ruhl Libre',serif;font-weight:400;font-size:28px;margin:10px 0 12px}
 .val p{font-size:17px;line-height:1.9;color:#6b5646}
 
 /* ===== ציטוט ===== */
 .quote{background:var(--brown);color:var(--cream);text-align:center;padding:clamp(70px,10vw,130px) 20px}
 .quote blockquote{font-family:'Frank Ruhl Libre',serif;font-size:clamp(26px,3.6vw,48px);line-height:1.4;max-width:900px;margin:0 auto}
-.quote cite{display:block;margin-top:28px;font-style:normal;font-size:16px;letter-spacing:.14em;color:var(--sage)}
+.quote cite{display:block;margin-top:28px;font-style:normal;font-size:16px;letter-spacing:.14em;color:var(--gold-light)}
 
 /* ===== צור קשר ===== */
 .contact{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(30px,6vw,100px);padding-block:clamp(80px,11vw,150px)}
 .info p{font-size:18px;line-height:1.9;color:#6b5646;margin:20px 0 34px;max-width:420px}
 .info li{list-style:none;display:flex;gap:16px;align-items:center;padding:16px 0;border-top:1px solid rgba(74,52,38,.18);font-size:18px}
 .info li:last-child{border-bottom:1px solid rgba(74,52,38,.18)}
-.info li i{font-style:normal;width:42px;height:42px;border-radius:50%;background:var(--sand);display:grid;place-items:center;color:var(--olive);font-size:16px}
+.info li i{font-style:normal;width:42px;height:42px;border-radius:50%;background:var(--sand);display:grid;place-items:center;color:var(--clay);font-size:16px}
 /* ===== צור קשר על רקע חום: הפרדה ברורה מהסיפור ===== */
-.contact::before{background:linear-gradient(160deg,#7A5539 0%,#644430 55%,#573a28 100%);backdrop-filter:none;box-shadow:inset 0 18px 30px -24px rgba(0,0,0,.35)}
+.contact::before{background:linear-gradient(160deg,#6B4630 0%,#563826 55%,var(--walnut-dark) 100%);backdrop-filter:none;box-shadow:inset 0 18px 30px -24px rgba(0,0,0,.35)}
 .contact h2{color:#FAF6EF}
-.contact .eyebrow{color:#E3CBA6}
-.contact .eyebrow::before{background:#E3CBA6}
+.contact .eyebrow{color:var(--gold-light)}
+.contact .eyebrow::before{background:var(--gold-light)}
 .contact .info p{color:rgba(250,246,239,.82)}
 .contact .info li{color:#FAF6EF;border-color:rgba(250,246,239,.2)}
 .contact .info li:last-child{border-bottom-color:rgba(250,246,239,.2)}
-.contact .info li i{background:rgba(250,246,239,.14);color:#E3CBA6}
+.contact .info li i{background:rgba(244,237,225,.14);color:var(--gold-light)}
 .contact form{background:#F4ECDF;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
 form{background:var(--sand);padding:clamp(24px,4vw,48px);border-radius:24px;display:grid;gap:18px}
 form .btn{justify-self:start}
-.note{font-size:14px;color:var(--olive);min-height:20px}
+.note{font-size:14px;color:var(--clay);min-height:20px}
 
 /* ===== ניווט בין הקטעים (GSAP ScrollToPlugin, לפי https://codepen.io/GreenSock/pen/LZOMKY) =====
    כפתורים בקפסולה צפה בתחתית המסך: מופיעה אחרי הפתיח ומסמנת את הקטע הנוכחי */
@@ -167,11 +166,11 @@ form .btn{justify-self:start}
 .kd-sections.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .kd-sections button{font:inherit;font-size:15px;padding:9px 18px;border-radius:999px;border:1px solid transparent;background:transparent;color:var(--brown);cursor:pointer;white-space:nowrap;transition:background-color .25s,color .25s}
 .kd-sections button:hover{background:rgba(139,94,60,.12)}
-.kd-sections button.on{background:var(--olive);color:var(--cream)}
-.kd-sections button:focus-visible{outline:2px solid var(--olive);outline-offset:2px}
+.kd-sections button.on{background:var(--machine);color:var(--cream)}
+.kd-sections button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(max-width:600px){.kd-sections{bottom:12px}.kd-sections button{font-size:13px;padding:8px 12px}}
 .cookie-prefs{font:inherit;font-size:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-footer{background:var(--ink);color:var(--sand);padding:56px 0 34px}
+footer{background:var(--machine);color:var(--sand);border-top:1px solid rgba(184,146,90,.4);padding:56px 0 34px}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
 footer nav{font-size:15px}
 .copy{margin-top:34px;padding-top:22px;border-top:1px solid rgba(239,230,214,.15);font-size:14px;color:rgba(239,230,214,.6)}
@@ -183,24 +182,24 @@ button.card:focus-visible{outline:2px solid var(--clay);outline-offset:6px;borde
 .card:hover .badge-view,.card:focus-visible .badge-view{background:var(--clay);color:var(--cream)}
 @media(max-width:600px){.badge-view{bottom:8px;padding:4px 11px;font-size:12px}}
 /* ===== המסע של השמלה: שלוש תחנות בקשתות, מחוברות בקו מקווקו ===== */
-.journey{list-style:none;padding:0;margin:60px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3.5vw,40px);counter-reset:leg}
+.journey{list-style:none;padding:0;margin:50px auto 0;max-width:720px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,3vw,32px);counter-reset:leg}
 .leg{position:relative}
 .leg-pic{position:relative;aspect-ratio:5/6;border-radius:200px 200px 16px 16px;overflow:hidden;box-shadow:0 26px 40px -30px rgba(74,52,38,.55);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 .leg-pic svg{display:block;width:100%;height:100%}
 .leg:hover .leg-pic{transform:translateY(-6px)}
 /* dashed thread from each stop to the next (right to left, the reading order) */
-.leg:not(:last-child)::after{content:"";position:absolute;top:42%;left:calc(-1 * clamp(18px,3.5vw,40px) + 4px);width:calc(clamp(18px,3.5vw,40px) - 8px);border-top:2px dashed var(--clay);opacity:.6}
+.leg:not(:last-child)::after{content:"";position:absolute;top:42%;left:calc(-1 * clamp(12px,3vw,32px) + 3px);width:calc(clamp(12px,3vw,32px) - 6px);border-top:2px dashed var(--clay);opacity:.6}
 .leg-text{margin-top:18px;text-align:center}
 .leg-n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--clay);color:var(--clay);font-family:'Frank Ruhl Libre',serif;font-size:15px}
-.leg-text h3{font-family:'Frank Ruhl Libre',serif;font-weight:500;font-size:22px;margin:8px 0 4px}
-.story .leg-text p{font-size:15px;line-height:1.7;margin-top:0;color:#6b5646}
+.leg-text h3{font-family:'Frank Ruhl Libre',serif;font-weight:500;font-size:clamp(15px,2vw,20px);margin:8px 0 4px}
+.story .leg-text p{font-size:clamp(12px,1.5vw,14px);line-height:1.6;margin-top:0;color:var(--clay)}
 /* the ship rocks on the water */
 .bob{transform-box:fill-box;transform-origin:50% 100%;animation:bob 4.5s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(3px) rotate(1.2deg)}}
 
 @media(max-width:700px){
-  .journey{grid-template-columns:1fr;gap:34px;max-width:300px;margin-inline:auto}
-  .leg:not(:last-child)::after{top:auto;bottom:-30px;left:50%;width:0;height:26px;border-top:0;border-inline-start:2px dashed var(--clay)}
+  .leg-text{margin-top:10px}
+  .leg-n{width:24px;height:24px;font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){.bob{animation:none}}
 
@@ -307,7 +306,10 @@ button.card:focus-visible{outline:2px solid var(--clay);outline-offset:6px;borde
 <svg class="kd-logo" viewBox="130 24 540 795" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
         <defs>
 <linearGradient id="zebrawood-pattern" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="42" spreadMethod="repeat" gradientTransform="rotate(-3)">
-<stop offset="0" stop-color="#a47647"/><stop offset=".14" stop-color="#946740"/><stop offset=".24" stop-color="#b3844f"/><stop offset=".38" stop-color="#9a6b42"/><stop offset=".5" stop-color="#875b36"/><stop offset=".6" stop-color="#a97b4b"/><stop offset=".74" stop-color="#b8895a"/><stop offset=".86" stop-color="#93653e"/><stop offset="1" stop-color="#a47647"/>
+<stop offset="0" stop-color="#9C7742"/><stop offset=".18" stop-color="#C9A56C"/><stop offset=".34" stop-color="#E2C690"/><stop offset=".5" stop-color="#B08A50"/><stop offset=".66" stop-color="#8A6633"/><stop offset=".82" stop-color="#C29E64"/><stop offset="1" stop-color="#9C7742"/>
+</linearGradient>
+<linearGradient id="machine-enamel" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="60" spreadMethod="reflect" gradientTransform="rotate(-8)">
+<stop offset="0" stop-color="#2E2520"/><stop offset=".55" stop-color="#1A1411"/><stop offset="1" stop-color="#3A2E26"/>
 </linearGradient>
 </defs>
         
@@ -417,7 +419,7 @@ button.card:focus-visible{outline:2px solid var(--clay);outline-offset:6px;borde
              2. CENTER CALLIGRAPHIC WORDMARK ("קדם")
              ======================================================= -->
         <g id="center-wordmark-parallax">
-          <g class="kedem-wordmark" fill="url(#zebrawood-pattern)" transform="translate(-21.5 0)">
+          <g class="kedem-wordmark" fill="url(#machine-enamel)" stroke="#B8925A" stroke-width="1.6" stroke-linejoin="round" transform="translate(-21.5 0)">
             
             <!-- LETTER MEM SOFIT (ם - Left Letter) -->
             <!-- Crafted to match the vintage calligraphic Hebrew serif in the original image -->

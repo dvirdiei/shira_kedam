@@ -5,7 +5,7 @@
 .kd-field{position:relative;display:block;margin-top:8px}
 .kd-field input,.kd-field textarea{width:100%;padding:15px 20px;outline:none;background:transparent;border-radius:5px;color:var(--brown);border:1px solid var(--clay);font:inherit;font-size:1em;transition:border-color .25s}
 .kd-field input::placeholder,.kd-field textarea::placeholder{color:rgba(74,52,38,.45)}
-.kd-field input:focus,.kd-field textarea:focus{border-color:var(--olive)}
+.kd-field input:focus,.kd-field textarea:focus{border-color:var(--machine)}
 .kd-field span{position:absolute;top:0;right:0;font-size:.7em;transform:translateX(-14px) translateY(-7.5px);padding:0 6px 1px 5px;border-radius:2px;background:#F4ECDF;letter-spacing:1px;border:1px solid var(--clay);color:var(--clay);line-height:1.4;transition:color .25s,border-color .25s}
-.kd-field input:focus+span,.kd-field textarea:focus+span{color:var(--olive);border-color:var(--olive)}
+.kd-field input:focus+span,.kd-field textarea:focus+span{color:var(--machine);border-color:var(--machine)}
 .kd-field textarea{min-height:130px;resize:vertical}
