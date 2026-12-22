@@ -64,12 +64,13 @@
       return l ? l.qty : 0;
     },
     // מחזיר false אם אין מספיק במלאי
-    add: function (id, size) {
+    add: function (id, size, qty) {
+      qty = Math.max(1, qty || 1);
       var list = read();
       var line = list.filter(function (it) { return it.id === id && it.size === size; })[0];
-      var next = (line ? line.qty : 0) + 1;
+      var next = (line ? line.qty : 0) + qty;
       if (next > stockOf(id, size)) return false;
-      if (line) line.qty = next; else list.push({ id: id, size: size, qty: 1 });
+      if (line) line.qty = next; else list.push({ id: id, size: size, qty: qty });
       write(list);
       return true;
     },
@@ -117,6 +118,7 @@
   pm.setAttribute('aria-labelledby', 'pm-title');
   pm.innerHTML =
     '<div class="pm-box">' +
+      '<div class="pm-handle" aria-hidden="true"></div>' +
       '<button class="pm-close" type="button" aria-label="סגירה">×</button>' +
       '<div class="pm-gallery">' +
         '<div class="pm-track" tabindex="0" aria-label="תמונות השמלה"></div>' +
@@ -128,8 +130,12 @@
         '<div class="pm-price"></div>' +
         '<div class="pm-label">בחירת מידה</div>' +
         '<div class="pm-sizes" role="radiogroup" aria-label="מידה"></div>' +
+        '<div class="pm-label">כמות</div>' +
+        '<div class="cd-qty pm-qty" role="group" aria-label="כמות">' +
+          '<button type="button" data-q="1" aria-label="הוספת יחידה">+</button><output>1</output><button type="button" data-q="-1" aria-label="הורדת יחידה">−</button>' +
+        '</div>' +
         '<p class="pm-msg" aria-live="polite"></p>' +
-        '<button class="kb fill pm-add" type="button">הוספה לסל</button>' +
+        '<div class="pm-cta"><button class="kb fill pm-add" type="button">הוספה לסל</button></div>' +
       '</div>' +
     '</div>';
 
@@ -137,7 +143,24 @@
   var pmThumbs = pm.querySelector('.pm-thumbs');
   var pmSizes = pm.querySelector('.pm-sizes');
   var pmMsg = pm.querySelector('.pm-msg');
-  var current = null, chosenSize = null, slideObserver = null;
+  var pmQty = pm.querySelector('.pm-qty');
+  var current = null, chosenSize = null, qty = 1, slideObserver = null;
+
+  // כמות: מתחילה ב-1, ולא עוברת את מה שנשאר במלאי (פחות מה שכבר בסל)
+  function maxQty() {
+    if (!current || !chosenSize) return 1;
+    return Math.max(1, (current.stock[chosenSize] || 0) - Cart.qtyOf(current.id, chosenSize));
+  }
+  function setQty(n) {
+    qty = Math.max(1, Math.min(n, maxQty()));
+    pmQty.querySelector('output').textContent = qty;
+    pmQty.querySelector('[data-q="1"]').disabled = qty >= maxQty();
+    pmQty.querySelector('[data-q="-1"]').disabled = qty <= 1;
+  }
+  pmQty.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-q]');
+    if (b) setQty(qty + Number(b.getAttribute('data-q')));
+  });
 
   function setActiveThumb(i) {
     pmThumbs.querySelectorAll('button').forEach(function (b, j) {
@@ -152,6 +175,8 @@
     pm.querySelector('#pm-title').textContent = p.name;
     pm.querySelector('.pm-price').textContent = money(p.price);
     pmMsg.textContent = '';
+    setQty(1);
+    pm.querySelector('.pm-box').scrollTop = 0;
 
     pmTrack.innerHTML = p.images.map(function (src, i) {
       return '<figure class="pm-slide"><img src="' + esc(src) + '" alt="' + esc(p.name) + ', תמונה ' + (i + 1) + '"' + (i ? ' loading="lazy"' : '') + '></figure>';
@@ -192,6 +217,7 @@
           o.setAttribute('aria-checked', o === b ? 'true' : 'false');
         });
         pmMsg.textContent = '';
+        setQty(1);
       });
     });
   }
@@ -199,15 +225,29 @@
   pm.querySelector('.pm-add').addEventListener('click', function () {
     if (!current) return;
     if (!chosenSize) { pmMsg.textContent = 'נא לבחור מידה'; return; }
-    if (!Cart.add(current.id, chosenSize)) {
+    if (!Cart.add(current.id, chosenSize, qty)) {
       pmMsg.textContent = 'כל היחידות במידה הזו כבר בסל';
       return;
     }
-    track('הוספה לסל: ' + current.name + ' ' + chosenSize, false);
+    track('הוספה לסל: ' + current.name + ' ' + chosenSize + (qty > 1 ? ' ×' + qty : ''), false);
     closeLayer(pm, true);
     openCart();
   });
   pm.querySelector('.pm-close').addEventListener('click', function () { closeLayer(pm); });
+  (function () {
+    var handle = pm.querySelector('.pm-handle'), box = pm.querySelector('.pm-box'), y0 = null, dy = 0;
+    handle.addEventListener('touchstart', function (e) { y0 = e.touches[0].clientY; dy = 0; box.style.transition = 'none'; }, { passive: true });
+    handle.addEventListener('touchmove', function (e) {
+      if (y0 == null) return;
+      dy = Math.max(0, e.touches[0].clientY - y0);
+      box.style.transform = 'translateY(' + dy + 'px)';
+    }, { passive: true });
+    handle.addEventListener('touchend', function () {
+      box.style.transition = ''; box.style.transform = '';
+      if (dy > 90) closeLayer(pm);
+      y0 = null;
+    });
+  })();
   pm.addEventListener('click', function (e) { if (e.target === pm) closeLayer(pm); });
 
   function openProduct(id) {
