@@ -91,7 +91,7 @@
 
   window.KedamShop = { data: S, product: product, money: money, esc: esc, cart: Cart };
 
-  // דף התשלום משתמש רק בסל, בלי הכפתור, המגירה וחלון השמלה
+  // דף שריון ההזמנה משתמש רק בסל, בלי הכפתור, המגירה וחלון השמלה
   if (document.documentElement.hasAttribute('data-checkout')) return;
 
   // ---------- חלון / מגירה: פתיחה, סגירה ומלכודת מיקוד ----------
@@ -304,8 +304,8 @@
     }).join('') + '</ul>';
     cdFoot.innerHTML =
       '<div class="cd-sum"><span>סכום ביניים</span><b>' + money(Cart.subtotal()) + '</b></div>' +
-      '<p class="cd-note">דמי המשלוח יחושבו בדף התשלום</p>' +
-      '<a class="kb fill cd-go" href="checkout.html">מעבר לטופס תשלום</a>' +
+      '<p class="cd-note">דמי המשלוח יחושבו בשלב הבא</p>' +
+      '<a class="kb fill cd-go" href="checkout.html">לשריון הזמנה</a>' +
       '<button type="button" class="cd-more" data-cd-close>המשך קניות</button>';
   }
 
@@ -318,7 +318,7 @@
       if (c) c.scrollIntoView({ behavior: 'smooth' });
       return;
     }
-    if (t.closest('.cd-go')) { track('מעבר לטופס תשלום', false); return; }
+    if (t.closest('.cd-go')) { track('מעבר לשריון הזמנה', false); return; }
     var item = t.closest('.cd-item');
     if (!item) return;
     var id = item.getAttribute('data-id'), size = item.getAttribute('data-size');

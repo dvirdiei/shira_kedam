@@ -1,4 +1,4 @@
-/* ===== דף התשלום: סיכום הסל, פרטי משלוח, בחירת אופן תשלום ושליחת ההזמנה =====
+/* ===== דף שריון ההזמנה: סיכום הסל, פרטי משלוח, בחירת אופן תשלום ושליחת ההזמנה =====
    ההזמנה נשלחת כרגע לטופס הפניות (שמלה = הפריטים, הודעה = סכום, כתובת ותשלום),
    עד שייפתח טופס Google נפרד להזמנות. */
 (function () {
@@ -75,9 +75,9 @@
               return '<label class="co-opt"><span><input type="radio" name="pay" value="' + p.id + '"' + (i ? '' : ' checked') + '>' + esc(p.label) + '</span></label>';
             }).join('') +
           '</fieldset>' +
-          '<p class="cd-note">אחרי שליחת ההזמנה נחזור אלייך לתיאום התשלום.</p>' +
+          '<p class="cd-note">שריון ההזמנה אינו חיוב. נחזור אלייך לתיאום התשלום והמשלוח.</p>' +
           '<p class="co-msg" aria-live="polite"></p>' +
-          '<button class="kb fill" type="submit">שליחת ההזמנה</button>' +
+          '<button class="kb fill" type="submit">שריון ההזמנה</button>' +
         '</form>' +
         '<aside class="co-card co-summary">' + renderSummary(firstShip) + '</aside>' +
       '</div>';
@@ -133,7 +133,7 @@
 
       var btn = form.querySelector('[type=submit]');
       btn.disabled = true;
-      msg.textContent = 'שולחת את ההזמנה...';
+      msg.textContent = 'משריינת את ההזמנה...';
 
       var send = window.KedamTracker
         ? KedamTracker.sendLead({ name: v('name'), phone: phone, dress: 'הזמנה ' + num + ': ' + items, message: message })
@@ -142,10 +142,10 @@
       send.then(function () {
         if (window.KedamTracker) KedamTracker.event('שלחה הזמנה ' + num, false);
         Cart.clear();
-        root.innerHTML = '<div class="co-card co-done"><h2>תודה, ההזמנה התקבלה</h2>' +
+        root.innerHTML = '<div class="co-card co-done"><h2>תודה, ההזמנה שוריינה</h2>' +
           '<p class="co-num">מספר הזמנה: <b>' + num + '</b></p>' +
           '<p>סה"כ לתשלום: ' + money(total) + ' · תשלום ב' + esc(pay.label) + '</p>' +
-          '<p>נחזור אלייך בהקדם לתיאום התשלום והמשלוח.</p>' +
+          '<p>השמלות שמורות עבורך. נחזור אלייך בהקדם לתיאום התשלום והמשלוח.</p>' +
           '<a class="kb line" href="index.html">חזרה לאתר</a></div>';
         window.scrollTo(0, 0);
       }).catch(function () {

@@ -159,38 +159,80 @@
     return getCookie(COOKIE_CONSENT) === 'accepted';
   }
 
-  // שורה אחת בגיליון "ביקורים": בעמודת "עמוד" נכתב העמוד, או האירוע שקרה בו
-  function sendVisitRow(pageLabel, visits) {
-    var data = {};
-    data[VISITS_FORM.fields.uid]    = getOrCreateUid();
-    data[VISITS_FORM.fields.visits] = String(visits);
-    data[VISITS_FORM.fields.time]   = getFormattedTime();
-    data[VISITS_FORM.fields.source] = detectSource();
-    data[VISITS_FORM.fields.device] = detectDevice();
-    data[VISITS_FORM.fields.page]   = pageLabel;
-    postForm(VISITS_FORM.action, data).catch(function () {});
-  }
-
-  // ===== 1. שליחת ביקור (רק באישור Cookies) =====
+  // ===== 1. ביקור: נספר עם הכניסה (רק באישור Cookies), אבל לא נשלח עדיין =====
   function trackVisit() {
     if (!hasConsent()) return;
     if (sessionStorage.getItem(SESSION_FLAG)) return;
-
-    var visits = getVisitCount(true);
+    getVisitCount(true);
     sessionStorage.setItem(SESSION_FLAG, '1');
-    sendVisitRow(decodeURIComponent(window.location.pathname + window.location.hash), visits);
   }
 
-  // ===== אירועים באתר: כל אירוע נרשם כשורה בגיליון "ביקורים", בעמודת "עמוד", עם התחילית "אירוע:" =====
-  // once = true: האירוע נרשם פעם אחת בלבד בכל ביקור
-  function trackEvent(label, once) {
-    if (!hasConsent()) return;
-    if (once) {
-      var key = 'kd_ev_' + label;
-      if (sessionStorage.getItem(key)) return;
-      sessionStorage.setItem(key, '1');
+  // ===== אירועים: נאספים בזיכרון, ונשלחים כשורת סיכום אחת ביציאה מהדף =====
+  var visitEvents = [];
+  var seenOnce = {};
+  var summarySent = false;
+
+  // allowDuplicate = false: האירוע נרשם פעם אחת בלבד בביקור
+  function recordEvent(label, allowDuplicate) {
+    if (!hasConsent() || summarySent) return;
+    if (!allowDuplicate) {
+      if (seenOnce[label]) return;
+      seenOnce[label] = true;
     }
-    sendVisitRow('אירוע: ' + label, getVisitCount(false));
+    visitEvents.push(label);
+  }
+  // שם ישן שנשאר לחנות ולדף שריון ההזמנה
+  function trackEvent(label, once) { recordEvent(label, !once); }
+
+  // זמן באתר: נספר רק כשהדף גלוי
+  var visibleMs = 0;
+  var visibleSince = document.visibilityState === 'visible' ? Date.now() : null;
+  function updateVisibleTime() {
+    if (visibleSince !== null) {
+      visibleMs += Date.now() - visibleSince;
+      visibleSince = null;
+    }
+  }
+
+  // שורה אחת בגיליון "ביקורים". בעמודת "עמוד":  <העמוד> | <אירוע> | <אירוע> | זמן באתר (שניות): X
+  function sendVisitSummary() {
+    if (summarySent || !hasConsent()) return;
+    summarySent = true;
+    updateVisibleTime();
+
+    var parts = [decodeURIComponent(window.location.pathname + window.location.hash)]
+      .concat(visitEvents)
+      .concat('זמן באתר (שניות): ' + Math.round(visibleMs / 1000));
+
+    var payload = new URLSearchParams();
+    payload.append(VISITS_FORM.fields.uid,    getOrCreateUid());
+    payload.append(VISITS_FORM.fields.visits, String(getVisitCount(false)));
+    payload.append(VISITS_FORM.fields.time,   getFormattedTime());
+    payload.append(VISITS_FORM.fields.source, detectSource());
+    payload.append(VISITS_FORM.fields.device, detectDevice());
+    payload.append(VISITS_FORM.fields.page,   parts.join(' | '));
+
+    // sendBeacon יוצא גם כשסוגרים את הלשונית. אם הדפדפן לא מקבל אותו, fetch עם keepalive
+    var ok = false;
+    try { ok = !!(navigator.sendBeacon && navigator.sendBeacon(VISITS_FORM.action, payload)); } catch (e) {}
+    if (!ok) {
+      fetch(VISITS_FORM.action, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: payload.toString(),
+        keepalive: true
+      }).catch(function () {});
+    }
+  }
+
+  // יציאה מהדף: מעבר ללשונית או לאפליקציה אחרת, או סגירה. pagehide חשוב באייפון
+  function bindVisitSummary() {
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') { updateVisibleTime(); sendVisitSummary(); }
+      else visibleSince = Date.now();
+    });
+    window.addEventListener('pagehide', sendVisitSummary);
   }
 
   function dressName(el) {
@@ -228,24 +270,6 @@
       var el = document.getElementById(id);
       if (el) io.observe(el);
     });
-  }
-
-  // זמן באתר: נספר רק כשהדף גלוי, ונשלח כשיוצאים מהדף (בגיליון לוקחים את הערך הגבוה בכל ביקור)
-  function bindTimeOnSite() {
-    var activeMs = 0, since = document.visibilityState === 'visible' ? Date.now() : 0, lastSent = 0;
-    function flush() {
-      if (since) { activeMs += Date.now() - since; since = 0; }
-      var sec = Math.round(activeMs / 1000);
-      if (sec >= 5 && sec - lastSent >= 5) {
-        lastSent = sec;
-        trackEvent('זמן באתר (שניות): ' + sec, false);
-      }
-    }
-    document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'hidden') flush();
-      else since = Date.now();
-    });
-    window.addEventListener('pagehide', flush);
   }
 
   // טופס שהתחילו למלא (בלי התוכן שהוקלד)
@@ -393,7 +417,7 @@
     bindContactForm();
     bindClickEvents();
     bindSectionReach();
-    bindTimeOnSite();
+    bindVisitSummary();
     bindFormStart();
     var consent = getCookie(COOKIE_CONSENT);
     if (consent === 'accepted') trackVisit();
