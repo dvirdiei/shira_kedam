@@ -35,6 +35,8 @@
   var SESSION_FLAG   = 'kd_session_sent';
   var SESSION_DRESS  = 'kd_last_dress';
 
+  var COOKIE_ICON = '<svg class="kd-cookie-ico" viewBox="14 22 172 136" aria-hidden="true"><g transform="rotate(-10 132 78)"> <circle cx="132" cy="78" r="50" fill="#D7A86E"/> <circle cx="132" cy="78" r="50" fill="none" stroke="#B9844C" stroke-width="4"/> <circle cx="125" cy="70" r="42" fill="#E2B77E" opacity=".55"/> <g fill="#5A3A26"><path d="M112 54 q6 -5 11 1 q-2 7 -10 5 z"/><path d="M146 60 q7 -3 10 3 q-4 6 -10 3 z"/><path d="M128 92 q6 -4 10 2 q-3 6 -10 4 z"/><path d="M152 96 q5 -3 8 2 q-3 5 -8 2 z"/><path d="M106 86 q5 -2 7 3 q-3 4 -7 1 z"/></g> <g fill="#B9844C" opacity=".6"><circle cx="140" cy="44" r="1.6"/><circle cx="160" cy="80" r="1.6"/><circle cx="118" cy="108" r="1.6"/><circle cx="100" cy="66" r="1.4"/></g> </g> <g> <path d="M70 52 a52 52 0 1 0 50 44 a10 10 0 0 1 -12 -12 a10 10 0 0 1 -10 -14 a10 10 0 0 1 -14 -9 a10 10 0 0 1 -14 -9 z" fill="#C8914F"/> <path d="M70 52 a52 52 0 1 0 50 44 a10 10 0 0 1 -12 -12 a10 10 0 0 1 -10 -14 a10 10 0 0 1 -14 -9 a10 10 0 0 1 -14 -9 z" fill="none" stroke="#9E6C38" stroke-width="4" stroke-linejoin="round"/> <circle cx="66" cy="102" r="40" fill="#D9A563" opacity=".5"/> <g fill="#4A2E1C"><path d="M44 84 q7 -5 12 1 q-2 8 -11 6 z"/><path d="M74 78 q6 -4 10 2 q-3 6 -10 4 z"/><path d="M58 112 q7 -4 11 2 q-3 7 -11 5 z"/><path d="M88 108 q6 -3 9 3 q-4 5 -9 2 z"/><path d="M38 116 q5 -3 8 2 q-3 5 -8 2 z"/><path d="M72 132 q6 -3 9 3 q-4 5 -9 2 z"/></g> <g fill="#9E6C38" opacity=".6"><circle cx="52" cy="70" r="1.6"/><circle cx="96" cy="90" r="1.6"/><circle cx="46" cy="134" r="1.6"/><circle cx="84" cy="124" r="1.4"/></g> <g fill="#C8914F"><circle cx="112" cy="82" r="2"/><circle cx="104" cy="70" r="1.6"/></g> </g></svg>';
+
   var isFileProtocol = window.location.protocol === 'file:';
 
   function setCookie(name, value, days) {
@@ -253,7 +255,8 @@
         'box-shadow:0 24px 48px -20px rgba(43,29,21,.45);display:flex;align-items:center;' +
         'justify-content:space-between;gap:18px;font-family:"Heebo",sans-serif}' +
         '.kd-cookie-txt{font-size:14px;line-height:1.6}' +
-        '.kd-cookie-txt strong{font-family:"Frank Ruhl Libre",serif;font-weight:500;font-size:17px;display:block;margin-bottom:2px}' +
+        '.kd-cookie-txt strong{font-family:"Frank Ruhl Libre",serif;font-weight:500;font-size:17px;display:flex;align-items:center;gap:8px;margin-bottom:4px}' +
+        '.kd-cookie-ico{width:1.75em;height:1.4em;flex-shrink:0}' +
         '.kd-cookie-txt a{color:#5C6B4A;text-decoration:underline;text-underline-offset:3px}' +
         '.kd-cookie-actions{display:flex;gap:10px;flex-shrink:0}' +
         '.kd-cookie-btn{padding:10px 22px;border-radius:999px;font:inherit;font-size:14.5px;cursor:pointer;transition:background .25s,color .25s}' +
@@ -261,7 +264,7 @@
         '.kd-cookie-btn.ok:hover{background:#4A3426;border-color:#4A3426}' +
         '.kd-cookie-btn.no{background:transparent;color:#5C6B4A;border:1px solid rgba(92,107,74,.55)}' +
         '.kd-cookie-btn.no:hover{background:#EFE6D6}' +
-        '@media(max-width:600px){.kd-cookie{flex-direction:column;text-align:center}.kd-cookie-actions{justify-content:center}}';
+        '@media(max-width:600px){.kd-cookie{flex-direction:column;text-align:center}.kd-cookie-txt strong{justify-content:center}.kd-cookie-actions{justify-content:center}}';
       document.head.appendChild(style);
     }
 
@@ -271,7 +274,7 @@
     banner.setAttribute('role', 'region');
     banner.setAttribute('aria-label', 'העדפות Cookies');
     banner.innerHTML =
-      '<div class="kd-cookie-txt"><strong>Cookies ופרטיות באתר קדם</strong>' +
+      '<div class="kd-cookie-txt"><strong>' + COOKIE_ICON + '<span>Cookies ופרטיות באתר קדם</span></strong>' +
       'אנחנו משתמשות ב-Cookies בסיסיים כדי להבין מאיפה הגעת ולשפר את החוויה. אם תשאירי פרטים בטופס צור קשר, הם יישמרו אצלנו ויקושרו לביקורים שלך באתר. ' +
       '<a href="privacy.html">למדיניות הפרטיות</a></div>' +
       '<div class="kd-cookie-actions">' +
