@@ -155,6 +155,7 @@ form .btn{justify-self:start}
 .kd-sections button.on{background:var(--olive);color:var(--cream)}
 .kd-sections button:focus-visible{outline:2px solid var(--olive);outline-offset:2px}
 @media(max-width:600px){.kd-sections{bottom:12px}.kd-sections button{font-size:13px;padding:8px 12px}}
+.cookie-prefs{font:inherit;font-size:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 footer{background:var(--ink);color:var(--sand);padding:56px 0 34px}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
 footer nav{font-size:15px}
@@ -839,7 +840,7 @@ html.modal-open{overflow:hidden}
       <a class="logo" href="#">קדם</a>
       <nav><a href="#collection">חנות</a><a href="#story">הסיפור שלנו</a><a href="#contact">צור קשר</a></nav>
     </div>
-    <div class="copy">© 2026 קדם. כל הזכויות שמורות.</div>
+    <div class="copy">© 2026 קדם. כל הזכויות שמורות. · <button type="button" class="cookie-prefs" onclick="window.KedamCookies&&KedamCookies.openPreferences()">העדפות עוגיות</button></div>
   </div>
 </footer>
 
@@ -992,5 +993,6 @@ html.modal-open{overflow:hidden}
   });
 })();
 </script>
+<script src="analytics/tracker.js" defer></script>
 </body>
 </html>
