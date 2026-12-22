@@ -131,10 +131,16 @@ h1 em{font-style:normal;color:var(--olive)}
 .contact .info li i{background:rgba(250,246,239,.14);color:#E3CBA6}
 .contact form{background:#F4ECDF;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
 form{background:var(--sand);padding:clamp(24px,4vw,48px);border-radius:24px;display:grid;gap:18px}
-label{display:grid;gap:8px;font-size:15px;color:var(--clay)}
-input,textarea{font:inherit;font-size:17px;color:var(--brown);background:var(--cream);border:1px solid transparent;border-radius:12px;padding:14px 16px;outline:none;transition:border-color .25s}
-input:focus,textarea:focus{border-color:var(--olive)}
-textarea{min-height:130px;resize:vertical}
+/* From Uiverse.io by saidbl1 - https://uiverse.io/saidbl1/green-bat-78
+   MIT License, Copyright (c) saidbl1, saidbl1 (Said Belowahed), saidbl1 (Said Belowahed)
+   adapted: right-to-left, the page's palette, class names scoped to .kd-field */
+.kd-field{position:relative;display:block;margin-top:8px}
+.kd-field input,.kd-field textarea{width:100%;padding:15px 20px;outline:none;background:transparent;border-radius:5px;color:var(--brown);border:1px solid var(--clay);font:inherit;font-size:1em;transition:border-color .25s}
+.kd-field input::placeholder,.kd-field textarea::placeholder{color:rgba(74,52,38,.45)}
+.kd-field input:focus,.kd-field textarea:focus{border-color:var(--olive)}
+.kd-field span{position:absolute;top:0;right:0;font-size:.7em;transform:translateX(-14px) translateY(-7.5px);padding:0 6px 1px 5px;border-radius:2px;background:#F4ECDF;letter-spacing:1px;border:1px solid var(--clay);color:var(--clay);line-height:1.4;transition:color .25s,border-color .25s}
+.kd-field input:focus+span,.kd-field textarea:focus+span{color:var(--olive);border-color:var(--olive)}
+.kd-field textarea{min-height:130px;resize:vertical}
 form .btn{justify-self:start}
 .note{font-size:14px;color:var(--olive);min-height:20px}
 
@@ -799,9 +805,11 @@ html.modal-open{overflow:hidden}
     </ul>
   </div>
   <form data-reveal id="f">
-    <label>שם מלא<input type="text" placeholder="השם שלך"></label>
-    <label>טלפון<input type="tel" placeholder="050-0000000"></label>
-    <label>הודעה<textarea placeholder="ספרי לנו במה נוכל לעזור"></textarea></label>
+    <!-- From Uiverse.io by saidbl1 - https://uiverse.io/saidbl1/green-bat-78
+         MIT License, Copyright (c) saidbl1, saidbl1 (Said Belowahed), saidbl1 (Said Belowahed) -->
+    <label class="kd-field"><input required type="text" name="name" autocomplete="name" placeholder="השם שלך"><span>שם מלא</span></label>
+    <label class="kd-field"><input required type="tel" name="phone" autocomplete="tel" placeholder="050-0000000"><span>טלפון</span></label>
+    <label class="kd-field"><textarea name="message" placeholder="ספרי לנו במה נוכל לעזור"></textarea><span>הודעה</span></label>
     <button class="btn fill" type="submit">שליחה</button>
     <div class="note" id="note"></div>
   </form>
