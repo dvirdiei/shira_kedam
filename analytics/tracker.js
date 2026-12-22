@@ -155,24 +155,104 @@
     });
   }
 
-  // ===== 1. שליחת ביקור (רק באישור Cookies) =====
-  function trackVisit() {
-    if (getCookie(COOKIE_CONSENT) !== 'accepted') return;
-    if (sessionStorage.getItem(SESSION_FLAG)) return;
+  function hasConsent() {
+    return getCookie(COOKIE_CONSENT) === 'accepted';
+  }
 
-    var uid = getOrCreateUid();
-    var visits = getVisitCount(true);
-    sessionStorage.setItem(SESSION_FLAG, '1');
-
+  // שורה אחת בגיליון "ביקורים": בעמודת "עמוד" נכתב העמוד, או האירוע שקרה בו
+  function sendVisitRow(pageLabel, visits) {
     var data = {};
-    data[VISITS_FORM.fields.uid]    = uid;
+    data[VISITS_FORM.fields.uid]    = getOrCreateUid();
     data[VISITS_FORM.fields.visits] = String(visits);
     data[VISITS_FORM.fields.time]   = getFormattedTime();
     data[VISITS_FORM.fields.source] = detectSource();
     data[VISITS_FORM.fields.device] = detectDevice();
-    data[VISITS_FORM.fields.page]   = decodeURIComponent(window.location.pathname + window.location.hash);
-
+    data[VISITS_FORM.fields.page]   = pageLabel;
     postForm(VISITS_FORM.action, data).catch(function () {});
+  }
+
+  // ===== 1. שליחת ביקור (רק באישור Cookies) =====
+  function trackVisit() {
+    if (!hasConsent()) return;
+    if (sessionStorage.getItem(SESSION_FLAG)) return;
+
+    var visits = getVisitCount(true);
+    sessionStorage.setItem(SESSION_FLAG, '1');
+    sendVisitRow(decodeURIComponent(window.location.pathname + window.location.hash), visits);
+  }
+
+  // ===== אירועים באתר: כל אירוע נרשם כשורה בגיליון "ביקורים", בעמודת "עמוד", עם התחילית "אירוע:" =====
+  // once = true: האירוע נרשם פעם אחת בלבד בכל ביקור
+  function trackEvent(label, once) {
+    if (!hasConsent()) return;
+    if (once) {
+      var key = 'kd_ev_' + label;
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, '1');
+    }
+    sendVisitRow('אירוע: ' + label, getVisitCount(false));
+  }
+
+  function dressName(el) {
+    var card = el.closest('.card');
+    var b = card && card.querySelector('.meta b');
+    return b ? b.textContent.trim() : '';
+  }
+
+  // לחיצות על שמלות, על תלת-ממד, על וואטסאפ ועל טלפון
+  function bindClickEvents() {
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var link = t.closest('a[href]');
+      var href = link ? link.getAttribute('href') : '';
+      if (/^tel:/i.test(href)) return trackEvent('לחיצה על טלפון', false);
+      if (/wa\.me|whatsapp/i.test(href)) return trackEvent('לחיצה על וואטסאפ', false);
+      if (t.closest('[data-open-3d]')) return trackEvent('פתיחת תלת-ממד: ' + dressName(t), true);
+      if (t.closest('.card')) return trackEvent('לחיצה על שמלה: ' + dressName(t), true);
+    }, true);
+  }
+
+  // עומק גלילה: לאיזה קטע הגיעה (פעם אחת לכל קטע בביקור)
+  var SECTION_NAMES = { collection: 'הקולקציה', story: 'הסיפור שלנו', contact: 'צור קשר' };
+  function bindSectionReach() {
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting || !hasConsent()) return;
+        trackEvent('הגיעה לקטע: ' + (SECTION_NAMES[en.target.id] || en.target.id), true);
+        io.unobserve(en.target);
+      });
+    }, { threshold: 0.3 });
+    Object.keys(SECTION_NAMES).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+  }
+
+  // זמן באתר: נספר רק כשהדף גלוי, ונשלח כשיוצאים מהדף (בגיליון לוקחים את הערך הגבוה בכל ביקור)
+  function bindTimeOnSite() {
+    var activeMs = 0, since = document.visibilityState === 'visible' ? Date.now() : 0, lastSent = 0;
+    function flush() {
+      if (since) { activeMs += Date.now() - since; since = 0; }
+      var sec = Math.round(activeMs / 1000);
+      if (sec >= 5 && sec - lastSent >= 5) {
+        lastSent = sec;
+        trackEvent('זמן באתר (שניות): ' + sec, false);
+      }
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') flush();
+      else since = Date.now();
+    });
+    window.addEventListener('pagehide', flush);
+  }
+
+  // טופס שהתחילו למלא (בלי התוכן שהוקלד)
+  function bindFormStart() {
+    var form = document.getElementById('f');
+    if (!form) return;
+    form.addEventListener('input', function () { trackEvent('התחילה למלא טופס', true); });
   }
 
   // ===== מעקב אחרי השמלה האחרונה שהגולשת לחצה עליה (לקישור אוטומטי בפנייה) =====
@@ -230,6 +310,7 @@
 
       postForm(LEADS_FORM.action, data)
         .then(function () {
+          trackEvent('שלחה טופס', false);
           form.reset();
           if (noteEl) noteEl.textContent = 'תודה, קיבלנו את הפרטים ונחזור אלייך בהקדם';
         })
@@ -302,6 +383,10 @@
   function init() {
     bindDressClicks();
     bindContactForm();
+    bindClickEvents();
+    bindSectionReach();
+    bindTimeOnSite();
+    bindFormStart();
     var consent = getCookie(COOKIE_CONSENT);
     if (consent === 'accepted') trackVisit();
     else if (!consent) showCookieBanner();
