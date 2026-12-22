@@ -343,9 +343,9 @@
         '.kd-cookie-txt a{color:var(--clay,#6B4630);text-decoration:underline;text-underline-offset:3px}' +
         '.kd-cookie-actions{display:flex;gap:10px;flex-shrink:0}' +
         '.kd-cookie-btn{padding:10px 22px;border-radius:999px;font:inherit;font-size:14.5px;cursor:pointer;transition:background .25s,color .25s}' +
-        '.kd-cookie-btn.ok{background:var(--machine,#3A2418);color:var(--cream,#F4EDE1);border:1px solid var(--gold,#B8925A)}' +
+        '.kd-cookie-btn.ok{background:var(--machine,#8A5D35);color:var(--cream,#F4EDE1);border:1px solid var(--gold,#B8925A)}' +
         '.kd-cookie-btn.ok:hover{background:var(--clay,#6B4630)}' +
-        '.kd-cookie-btn.no{background:transparent;color:var(--machine,#3A2418);border:1px solid rgba(58,36,24,.45)}' +
+        '.kd-cookie-btn.no{background:transparent;color:var(--machine,#8A5D35);border:1px solid rgba(138,93,53,.55)}' +
         '.kd-cookie-btn.no:hover{background:#EFE6D6}' +
         '@media(max-width:600px){.kd-cookie{flex-direction:column;text-align:center}.kd-cookie-txt strong{justify-content:center}.kd-cookie-actions{justify-content:center}}';
       document.head.appendChild(style);
