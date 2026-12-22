@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>קדם | שמלות</title>
+<meta name="description" content="קדם - שמלות וינטג' בעבודת יד, בכמויות מוגבלות.">
+<meta property="og:title" content="קדם | שמלות וינטג' בעבודת יד">
+<meta property="og:image" content="https://dvirdiei.github.io/shira_kedam/mida/kedem-vintage-sewing-workshop.jpg">
+<meta property="og:image:alt" content="סדנת התפירה של קדם: מכונת תפירה וינטג', בדי פשתן ותחרה על שולחן עץ">
+<!-- תמונת הרקע נטענת ראשונה, בגודל שמתאים למסך (אותם תנאים כמו ב-CSS) -->
+<link rel="preload" as="image" type="image/webp" fetchpriority="high" href="mida/kedem-vintage-sewing-workshop-portrait.webp" media="(orientation: portrait) and (max-width: 900px)">
+<link rel="preload" as="image" type="image/webp" fetchpriority="high" href="mida/kedem-vintage-sewing-workshop-1280.webp" media="(orientation: landscape) and (max-width: 1366px) and (max-resolution: 1.49dppx)">
+<link rel="preload" as="image" type="image/webp" fetchpriority="high" href="mida/kedem-vintage-sewing-workshop-2000.webp" media="(orientation: landscape) and (min-width: 1367px), (orientation: landscape) and (min-resolution: 1.5dppx), (orientation: portrait) and (min-width: 901px)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500&family=Heebo:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/forms.css">
@@ -12,17 +20,21 @@
 :root{
   --cream:#FAF6EF; --sand:#EDE4D3; --brown:#3A281D; --clay:#87562F;
   --olive:#4E5D3A; --sage:#A9B79A; --ink:#241811; --gold:#B8925A;
-  /* תמונת הרקע: WebP קל, עם JPG לדפדפנים ישנים */
-  --photo-jpg:url("mida/workshop-web.jpg");
-  --photo:image-set(url("mida/workshop-web.webp") type("image/webp"),url("mida/workshop-web.jpg") type("image/jpeg"));
+  /* תמונת הרקע: סדנת התפירה. WebP בגודל שמתאים למסך, JPG לדפדפנים ישנים,
+     ותמונה זעירה ומטושטשת שמופיעה מיד עד שהתמונה המלאה נטענת */
+  --photo-jpg:url("mida/kedem-vintage-sewing-workshop.jpg");
+  --photo:url("mida/kedem-vintage-sewing-workshop-2000.webp");
+  --photo-lqip:url("data:image/webp;base64,UklGRsgAAABXRUJQVlA4ILwAAACwBQCdASogABIAPtFapU0oJSOiMBgIAQAaCWUAsOwzGOyKzthWQ0BnSu9Q+CO+zTvLzFqdrzAA+g6a0tUdmY8lIZQ41DnPDqO3P0H9XMPPgcl/wMM5dXLfSv7TygGbN9X1U52LhOXIm7Lw+LuJ2WrT8YiX7QrCEPJbj+sqq11HmaPfbx6gmmutIWqyqGsl9WMFYx0MompO6reb8rY9mF5BlZcc8X4PsrkrKFJdOmvXxngeIe56vTzf6GFIAA==");
   /* שכבה על התמונה: בהירה במרכז (איפה שהטקסט) ושקופה יותר בשוליים, כדי שהסדנה תיראה */
   --photo-veil:radial-gradient(ellipse 62% 58% at 50% 46%,rgba(250,246,239,.58),rgba(250,246,239,.22) 72%,rgba(36,24,17,.10));
 }
+@media (orientation:landscape) and (max-width:1366px) and (max-resolution:1.49dppx){:root{--photo:url("mida/kedem-vintage-sewing-workshop-1280.webp")}}
+@media (orientation:portrait) and (max-width:900px){:root{--photo:url("mida/kedem-vintage-sewing-workshop-portrait.webp")}}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
 html{background:var(--cream)}
 /* רקע קבוע לכל האתר: התמונה מתיקיית mida, עם שכבה בהירה עדינה לקריאות */
-body::before{content:"";position:fixed;inset:0;height:100vh;height:100lvh;z-index:-1;background:var(--photo-veil),var(--photo-jpg) center 60%/cover no-repeat;background:var(--photo-veil),var(--photo) center 60%/cover no-repeat}
+body::before{content:"";position:fixed;inset:0;height:100vh;height:100lvh;z-index:-1;background:var(--photo-veil),var(--photo-jpg) center 60%/cover no-repeat;background:var(--photo-veil),var(--photo) center 60%/cover no-repeat,var(--photo-lqip) center 60%/cover no-repeat}
 body{background:transparent;color:var(--brown);font-family:'Heebo',sans-serif;font-weight:300;overflow-x:hidden}
 a{color:inherit}
 .wrap{padding-inline:clamp(20px,5vw,72px);max-width:1440px;margin-inline:auto}
@@ -50,7 +62,7 @@ nav a:hover::after,nav a.active::after{width:100%}
 /* ===== פתיח ===== */
 .hero{min-height:100vh;display:grid;place-items:center;text-align:center;padding:120px clamp(20px,5vw,72px) 90px;position:relative;overflow:clip}
 /* the opening carries its own copy of the field, so the photo always reaches the brown strip (iPhone Safari sizes fixed backgrounds to the small viewport and left a gap) */
-.hero{background:var(--photo-veil),var(--photo-jpg) center 60%/cover no-repeat;background:var(--photo-veil),var(--photo) center 60%/cover no-repeat}
+.hero{background:var(--photo-veil),var(--photo-jpg) center 60%/cover no-repeat;background:var(--photo-veil),var(--photo) center 60%/cover no-repeat,var(--photo-lqip) center 60%/cover no-repeat}
 
 /* ===== לוגו מונפש בפתיח (SVG, צבע חום אחיד) ===== */
 .logo-hero{margin:0 auto;width:clamp(180px,21vw,260px);line-height:0}
