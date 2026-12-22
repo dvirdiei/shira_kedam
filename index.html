@@ -10,14 +10,19 @@
 <link rel="stylesheet" href="shop/shop.css">
 <style>
 :root{
-  --cream:#FAF6EF; --sand:#EFE6D6; --brown:#4A3426; --clay:#8B5E3C;
-  --olive:#5C6B4A; --sage:#A9B79A; --ink:#2b1d15;
+  --cream:#FAF6EF; --sand:#EDE4D3; --brown:#3A281D; --clay:#87562F;
+  --olive:#4E5D3A; --sage:#A9B79A; --ink:#241811; --gold:#B8925A;
+  /* תמונת הרקע: WebP קל, עם JPG לדפדפנים ישנים */
+  --photo-jpg:url("mida/workshop-web.jpg");
+  --photo:image-set(url("mida/workshop-web.webp") type("image/webp"),url("mida/workshop-web.jpg") type("image/jpeg"));
+  /* שכבה על התמונה: בהירה במרכז (איפה שהטקסט) ושקופה יותר בשוליים, כדי שהסדנה תיראה */
+  --photo-veil:radial-gradient(ellipse 62% 58% at 50% 46%,rgba(250,246,239,.58),rgba(250,246,239,.22) 72%,rgba(36,24,17,.10));
 }
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
 html{background:var(--cream)}
 /* רקע קבוע לכל האתר: התמונה מתיקיית mida, עם שכבה בהירה עדינה לקריאות */
-body::before{content:"";position:fixed;inset:0;height:100vh;height:100lvh;z-index:-1;background:linear-gradient(rgba(250,246,239,.40),rgba(250,246,239,.28)),url("mida/field-web.jpg") center bottom/cover no-repeat}
+body::before{content:"";position:fixed;inset:0;height:100vh;height:100lvh;z-index:-1;background:var(--photo-veil),var(--photo-jpg) center 60%/cover no-repeat;background:var(--photo-veil),var(--photo) center 60%/cover no-repeat}
 body{background:transparent;color:var(--brown);font-family:'Heebo',sans-serif;font-weight:300;overflow-x:hidden}
 a{color:inherit}
 .wrap{padding-inline:clamp(20px,5vw,72px);max-width:1440px;margin-inline:auto}
@@ -27,7 +32,8 @@ h2{font-family:'Frank Ruhl Libre',serif;font-weight:400;font-size:clamp(34px,4.4
 .btn{display:inline-block;padding:15px 34px;border-radius:999px;font-size:16px;text-decoration:none;transition:transform .3s,background .3s,color .3s;border:1px solid var(--olive);cursor:pointer;font-family:inherit}
 .btn.fill{background:var(--olive);color:var(--cream)}
 .btn.fill:hover{background:var(--brown);border-color:var(--brown);transform:translateY(-2px)}
-.btn.line{color:var(--olive);background:rgba(250,246,239,.72)}
+.btn.line{color:var(--olive);background:rgba(250,246,239,.9);border-color:var(--olive)}
+.hero .btn{box-shadow:0 10px 26px -12px rgba(36,24,17,.55)}
 .btn.line:hover{background:var(--olive);color:var(--cream)}
 
 /* ניווט */
@@ -41,7 +47,7 @@ nav a:hover::after,nav a.active::after{width:100%}
 /* ===== פתיח ===== */
 .hero{min-height:100vh;display:grid;place-items:center;text-align:center;padding:120px clamp(20px,5vw,72px) 90px;position:relative;overflow:clip}
 /* the opening carries its own copy of the field, so the photo always reaches the brown strip (iPhone Safari sizes fixed backgrounds to the small viewport and left a gap) */
-.hero{background:linear-gradient(rgba(250,246,239,.40),rgba(250,246,239,.28)),url("mida/field-web.jpg") center bottom/cover no-repeat}
+.hero{background:var(--photo-veil),var(--photo-jpg) center 60%/cover no-repeat;background:var(--photo-veil),var(--photo) center 60%/cover no-repeat}
 
 /* ===== לוגו מונפש בפתיח (SVG, צבע חום אחיד) ===== */
 .logo-hero{margin:0 auto;width:clamp(180px,21vw,260px);line-height:0}
@@ -56,17 +62,21 @@ nav a:hover::after,nav a.active::after{width:100%}
 .story,.values,.contact{position:relative;isolation:isolate}
 .story::before,.values::before,.contact::before{content:"";position:absolute;z-index:-1;inset:0 calc(50% - 50vw);background:rgba(250,246,239,.8);backdrop-filter:blur(4px)}
 .text{position:relative;z-index:2;max-width:720px}
-.text::before{content:"";position:absolute;inset:-36px -48px;z-index:-1;background:radial-gradient(closest-side,rgba(250,246,239,.94),rgba(250,246,239,.7) 62%,transparent);filter:blur(6px)}
+.text::before{content:"";position:absolute;inset:-56px -80px;z-index:-1;background:radial-gradient(closest-side,rgba(252,248,240,.96),rgba(250,244,232,.78) 58%,rgba(250,240,222,0));filter:blur(10px)}
+/* זוהר: הילה חמה כמו אור נר סביב הלוגו והטקסט בפתיח */
+.kd-logo{filter:drop-shadow(0 0 1px rgba(250,246,239,.95)) drop-shadow(0 0 16px rgba(255,238,206,.85))}
+.hero .eyebrow{color:var(--olive);font-weight:400;text-shadow:0 0 10px rgba(252,248,240,1),0 0 22px rgba(252,248,240,.9)}
+.hero .eyebrow::before{background:var(--gold);height:1.5px}
 h1{font-family:'Frank Ruhl Libre',serif;font-weight:400;font-size:clamp(44px,6.2vw,92px);line-height:1.08}
 h1 em{font-style:normal;color:var(--olive)}
 /* סלוגן: ירוק זית (שונה מצבע הלוגו), הדפס חד עדין במקום זוהר, וקווים דקים משני הצדדים */
-.sub{margin:26px auto 0;display:flex;align-items:center;justify-content:center;gap:18px;font-size:24px;line-height:1.5;max-width:560px;color:#414f33;font-weight:500;letter-spacing:.03em;
-  text-shadow:0 1px 0 rgba(250,246,239,.95),0 -1px 0 rgba(250,246,239,.6)}
-.sub::before,.sub::after{content:"";width:clamp(22px,5vw,44px);height:1px;background:currentColor;opacity:.55;flex:none}
+.sub{margin:26px auto 0;display:flex;align-items:center;justify-content:center;gap:18px;font-size:24px;line-height:1.5;max-width:560px;color:#3D4A2C;font-weight:500;letter-spacing:.03em;
+  text-shadow:0 0 2px rgba(252,248,240,1),0 0 12px rgba(252,248,240,.95),0 0 26px rgba(255,238,206,.8)}
+.sub::before,.sub::after{content:"";width:clamp(22px,5vw,44px);height:1.5px;background:var(--gold);opacity:.9;flex:none}
 @media(max-width:600px){.sub{font-size:clamp(16px,4.7vw,20px);gap:10px;white-space:nowrap;letter-spacing:.01em}.sub::before,.sub::after{width:16px}}
 .cta{margin-top:40px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
-.scroll{position:absolute;bottom:26px;left:50%;translate:-50% 0;font-size:13px;letter-spacing:.2em;color:var(--clay);display:flex;flex-direction:column;align-items:center;gap:8px}
-.scroll i{width:1px;height:34px;background:var(--clay);animation:grow 2s ease-in-out infinite;transform-origin:top}
+.scroll{position:absolute;bottom:26px;left:50%;translate:-50% 0;font-size:13px;letter-spacing:.2em;color:var(--cream);text-shadow:0 1px 8px rgba(36,24,17,.8);display:flex;flex-direction:column;align-items:center;gap:8px}
+.scroll i{width:1px;height:34px;background:var(--cream);animation:grow 2s ease-in-out infinite;transform-origin:top}
 @keyframes grow{0%{transform:scaleY(0)}60%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
 
 /* ===== פס רץ ===== */
@@ -178,8 +188,6 @@ button.card:focus-visible{outline:2px solid var(--clay);outline-offset:6px;borde
   .leg:not(:last-child)::after{top:auto;bottom:-30px;left:50%;width:0;height:26px;border-top:0;border-inline-start:2px dashed var(--clay)}
 }
 @media (prefers-reduced-motion:reduce){.bob{animation:none}}
-
-}
 
 @media(max-width:860px){
   nav{gap:12px;font-size:13px;white-space:nowrap}
