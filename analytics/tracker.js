@@ -267,6 +267,20 @@
     });
   }
 
+  // שליחת פנייה (או הזמנה) לטופס הפניות. משמש את טופס צור קשר ואת דף התשלום
+  function sendLead(f) {
+    // אם המבקרת אישרה Cookies, מצרפים את המזהה האנונימי שלה כדי שהשיטס יקשר לביקורים
+    var data = {};
+    data[LEADS_FORM.fields.uid]     = hasConsent() ? getOrCreateUid() : '';
+    data[LEADS_FORM.fields.name]    = f.name || '';
+    data[LEADS_FORM.fields.phone]   = normalizePhone(f.phone);
+    data[LEADS_FORM.fields.dress]   = f.dress || '';
+    data[LEADS_FORM.fields.message] = f.message || '';
+    data[LEADS_FORM.fields.time]    = getFormattedTime();
+    data[LEADS_FORM.fields.source]  = detectSource();
+    return postForm(LEADS_FORM.action, data);
+  }
+
   // ===== 2. חיבור טופס צור קשר (#f) לטופס הפניות =====
   function bindContactForm() {
     var form = document.getElementById('f');
@@ -293,22 +307,10 @@
         return;
       }
 
-      // אם המבקרת אישרה Cookies, מצרפים את המזהה האנונימי שלה כדי שהשיטס יקשר לביקורים
-      var uid = (getCookie(COOKIE_CONSENT) === 'accepted') ? getOrCreateUid() : '';
-
-      var data = {};
-      data[LEADS_FORM.fields.uid]     = uid;
-      data[LEADS_FORM.fields.name]    = name;
-      data[LEADS_FORM.fields.phone]   = phone;
-      data[LEADS_FORM.fields.dress]   = dress;
-      data[LEADS_FORM.fields.message] = message;
-      data[LEADS_FORM.fields.time]    = getFormattedTime();
-      data[LEADS_FORM.fields.source]  = detectSource();
-
       if (btnEl) btnEl.disabled = true;
       if (noteEl) noteEl.textContent = 'שולח פרטים...';
 
-      postForm(LEADS_FORM.action, data)
+      sendLead({ name: name, phone: phone, dress: dress, message: message })
         .then(function () {
           trackEvent('שלחה טופס', false);
           form.reset();
@@ -372,6 +374,12 @@
       });
     });
   }
+
+  window.KedamTracker = {
+    event: trackEvent,
+    sendLead: sendLead,
+    normalizePhone: normalizePhone
+  };
 
   window.KedamCookies = {
     openPreferences: function () {
