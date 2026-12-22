@@ -840,7 +840,7 @@ html.modal-open{overflow:hidden}
       <a class="logo" href="#">קדם</a>
       <nav><a href="#collection">חנות</a><a href="#story">הסיפור שלנו</a><a href="#contact">צור קשר</a></nav>
     </div>
-    <div class="copy">© 2026 קדם. כל הזכויות שמורות. · <button type="button" class="cookie-prefs" onclick="window.KedamCookies&&KedamCookies.openPreferences()">העדפות עוגיות</button></div>
+    <div class="copy">© 2026 קדם. כל הזכויות שמורות. · <a class="cookie-prefs" href="privacy.html">מדיניות פרטיות</a> · <button type="button" class="cookie-prefs" onclick="window.KedamCookies&&KedamCookies.openPreferences()">העדפות Cookies</button></div>
   </div>
 </footer>
 
@@ -879,9 +879,6 @@ html.modal-open{overflow:hidden}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
 <script>
 (function(){
-  document.getElementById('f').addEventListener('submit',function(e){
-    e.preventDefault();document.getElementById('note').textContent='תודה! (טופס לדוגמה, עוד לא מחובר)';
-  });
 
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
