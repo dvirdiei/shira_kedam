@@ -8,8 +8,9 @@
    הפעלה ראשונה (פעם אחת בלבד): לבחור בעורך את הפונקציה setupNotifications וללחוץ "הפעלה".
    Google יבקש אישור הרשאות, ואז יגיע מייל בדיקה.
 
-   כתובת המייל לא כתובה בקוד (המאגר ציבורי): המייל נשלח לחשבון שהפעיל את setupNotifications.
-   אפשר להוסיף נמענים: הגדרות הפרויקט ← מאפייני סקריפט ← NOTIFY_EMAILS (כתובות מופרדות בפסיק). */
+   כתובת המייל לא כתובה בקוד (המאגר ציבורי). לאן נשלח:
+   הגדרות הפרויקט ← מאפייני סקריפט ← NOTIFY_EMAILS (כתובות מופרדות בפסיק): המייל נשלח רק אליהן.
+   בלי המאפיין הזה, המייל נשלח לחשבון שהפעיל את setupNotifications. */
 
 var CONFIG = {
   // לשוניות שלא שולחים עליהן מייל
@@ -90,12 +91,13 @@ function onKedemFormSubmit(e) {
 
 /* ---------- עזרים ---------- */
 
+// אם הוגדרו כתובות ב-NOTIFY_EMAILS, המייל נשלח רק אליהן. אחרת לחשבון שהפעיל את הקוד
 function recipients_() {
-  var extra = PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAILS') || '';
-  var list = [Session.getEffectiveUser().getEmail()].concat(extra.split(','))
+  var set = (PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAILS') || '')
+    .split(',')
     .map(function (s) { return s.trim(); })
     .filter(function (s, i, a) { return s && a.indexOf(s) === i; });
-  return list.join(',');
+  return (set.length ? set : [Session.getEffectiveUser().getEmail()]).join(',');
 }
 
 // הערך של העמודה הראשונה שהכותרת שלה מכילה אחת מהמילים
