@@ -306,33 +306,11 @@
     pmMsg.textContent = note || '';
   }
 
-  // פתיחה דרך "שער": הקשת של כרטיס השמלה נשארת במקומה, הפתח שלה מתרחב עד שהוא ממלא את המסך,
-  // וחלון השמלה מתגלה מבפנים, כמו כניסה אל תוך השמלה
-  function gateIn(sourceEl) {
-    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var pic = sourceEl && sourceEl.querySelector('.pic');
-    if (reduce || !pic || !pm.animate) return;
-    var r = pic.getBoundingClientRect();
-    var vw = window.innerWidth, vh = window.innerHeight;
-    if (!r.width || r.bottom < 0 || r.top > vh) return;                      // הכרטיס לא על המסך
-    var top = Math.max(0, r.top), bottom = Math.min(vh, r.bottom);
-    var arch = Math.min(r.width / 2, 200);
-    var from = 'inset(' + top + 'px ' + (vw - r.right) + 'px ' + (vh - bottom) + 'px ' + r.left + 'px round ' + arch + 'px ' + arch + 'px 16px 16px)';
-    var to = 'inset(0px 0px 0px 0px round 0px 0px 0px 0px)';
-    pm.classList.add('pm-gate');
-    var gate = pm.animate([{ clipPath: from }, { clipPath: to }], { duration: 720, easing: 'cubic-bezier(.65,0,.35,1)' });
-    pm.querySelector('.pm-box').animate(
-      [{ transform: 'scale(1.08)', opacity: .6 }, { transform: 'scale(1)', opacity: 1 }],
-      { duration: 720, easing: 'cubic-bezier(.65,0,.35,1)' });
-    gate.onfinish = gate.oncancel = function () { pm.classList.remove('pm-gate'); };
-  }
-
   function openProduct(id, sourceEl) {
     var p = product(id);
     if (!p) return;
     renderProduct(p);
     openLayer(pm, pm.querySelector('.pm-close'));
-    gateIn(sourceEl);
     if (!window.KedamAPI) { renderSizes(p); return; }
 
     var token = ++checkToken;
