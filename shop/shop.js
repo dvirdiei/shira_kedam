@@ -304,33 +304,25 @@
     pmMsg.textContent = note || '';
   }
 
-  // פתיחה: התמונה עפה מהכרטיס אל הגלריה, מהקשת של הכרטיס אל התמונה הגדולה
-  function flyIn(sourceEl, p) {
+  // פתיחה דרך "שער": הקשת של כרטיס השמלה נשארת במקומה, הפתח שלה מתרחב עד שהוא ממלא את המסך,
+  // וחלון השמלה מתגלה מבפנים, כמו כניסה אל תוך השמלה
+  function gateIn(sourceEl) {
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     var pic = sourceEl && sourceEl.querySelector('.pic');
-    if (reduce || !pic || !pm.animate || !p.images.length) return;
-    var from = pic.getBoundingClientRect();
-    if (!from.width || from.bottom < 0 || from.top > window.innerHeight) return;   // הכרטיס לא על המסך
-    pm.classList.add('pm-fly');
-    var to = pmTrack.getBoundingClientRect();
-    var img = document.createElement('img');
-    img.src = p.images[0];
-    img.alt = '';
-    img.className = 'pm-flyer';
-    img.style.left = to.left + 'px';
-    img.style.top = to.top + 'px';
-    img.style.width = to.width + 'px';
-    img.style.height = to.height + 'px';
-    document.body.appendChild(img);
-    var anim = img.animate([
-      { transform: 'translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px) scale(' + (from.width / to.width) + ',' + (from.height / to.height) + ')',
-        borderRadius: '50% 50% 8% 8% / 34% 34% 4% 4%' },
-      { transform: 'none', borderRadius: '16px' }
-    ], { duration: 560, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    anim.onfinish = function () {
-      pm.classList.remove('pm-fly');
-      img.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160 }).onfinish = function () { img.remove(); };
-    };
+    if (reduce || !pic || !pm.animate) return;
+    var r = pic.getBoundingClientRect();
+    var vw = window.innerWidth, vh = window.innerHeight;
+    if (!r.width || r.bottom < 0 || r.top > vh) return;                      // הכרטיס לא על המסך
+    var top = Math.max(0, r.top), bottom = Math.min(vh, r.bottom);
+    var arch = Math.min(r.width / 2, 200);
+    var from = 'inset(' + top + 'px ' + (vw - r.right) + 'px ' + (vh - bottom) + 'px ' + r.left + 'px round ' + arch + 'px ' + arch + 'px 16px 16px)';
+    var to = 'inset(0px 0px 0px 0px round 0px 0px 0px 0px)';
+    pm.classList.add('pm-gate');
+    var gate = pm.animate([{ clipPath: from }, { clipPath: to }], { duration: 720, easing: 'cubic-bezier(.65,0,.35,1)' });
+    pm.querySelector('.pm-box').animate(
+      [{ transform: 'scale(1.08)', opacity: .6 }, { transform: 'scale(1)', opacity: 1 }],
+      { duration: 720, easing: 'cubic-bezier(.65,0,.35,1)' });
+    gate.onfinish = gate.oncancel = function () { pm.classList.remove('pm-gate'); };
   }
 
   function openProduct(id, sourceEl) {
@@ -338,7 +330,7 @@
     if (!p) return;
     renderProduct(p);
     openLayer(pm, pm.querySelector('.pm-close'));
-    flyIn(sourceEl, p);
+    gateIn(sourceEl);
     if (!window.KedamAPI) { renderSizes(p); return; }
 
     var token = ++checkToken;

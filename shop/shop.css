@@ -22,7 +22,7 @@ html.modal-open{overflow:hidden}
 .pm-gallery{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;padding:16px;background:var(--sand);min-height:0}
 .pm-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:16px;scrollbar-width:none;min-height:0}
 .pm-track::-webkit-scrollbar{display:none}
-.pm-slide{flex:0 0 100%;margin:0;scroll-snap-align:start;display:grid;place-items:center;min-height:0}
+.pm-slide{flex:0 0 100%;margin:0;scroll-snap-align:start;display:block;min-height:0;height:100%}
 .pm-slide img{width:100%;height:100%;object-fit:cover;display:block}
 .pm-thumbs{display:flex;gap:10px;justify-content:center}
 .pm-thumbs button{width:58px;aspect-ratio:4/5;padding:0;border-radius:10px;overflow:hidden;border:2px solid transparent;background:none;cursor:pointer;opacity:.6;transition:opacity .25s,border-color .25s}
@@ -53,11 +53,9 @@ html.modal-open{overflow:hidden}
 .pm-add{width:100%}
 .pm-handle{display:none}
 
-/* פתיחת חלון השמלה: התמונה עפה מהכרטיס, והפרטים עולים אחד אחרי השני */
-.pm.pm-fly .pm-box{transform:none!important;transition:none!important;animation:kdBoxIn .32s ease both}
-.pm.pm-fly .pm-track{visibility:hidden}
-.pm-flyer{position:fixed;z-index:115;object-fit:cover;transform-origin:0 0;pointer-events:none;box-shadow:0 30px 60px -28px rgba(58,36,24,.55)}
-@keyframes kdBoxIn{from{opacity:0}}
+/* פתיחת חלון השמלה דרך שער: הקשת של הכרטיס מתרחבת למסך מלא, והפרטים עולים אחד אחרי השני */
+.pm.pm-gate{opacity:1!important;transition:none!important}
+.pm.pm-gate .pm-box{transform:none!important;transition:none!important}
 .pm.is-open .pm-info>*{animation:kdRise .5s cubic-bezier(.2,.8,.2,1) both}
 .pm.is-open .pm-info>:nth-child(1){animation-delay:.16s}
 .pm.is-open .pm-info>:nth-child(2){animation-delay:.21s}
@@ -138,16 +136,19 @@ body>*{transition:translate .45s cubic-bezier(.2,.7,.2,1)}
   .pm-handle{display:block;position:sticky;top:0;z-index:4;height:26px;margin-bottom:-26px;touch-action:none;cursor:grab}
   .pm-handle::before{content:"";position:absolute;top:9px;left:50%;translate:-50% 0;width:42px;height:5px;border-radius:999px;background:rgba(42,32,26,.25)}
   .pm-close{top:12px;left:12px;width:36px;height:36px;font-size:19px}
-  .pm-gallery{padding:28px 14px 10px;gap:10px}
-  .pm-track{height:min(42vh,380px)}
+  .pm-gallery{padding:24px 14px 8px;gap:8px}
+  .pm-track{height:min(34vh,270px)}
   .pm-slide img{object-fit:contain}
-  .pm-thumbs button{width:44px}
-  .pm-info{padding:14px 20px 0;overflow:visible}
+  .pm-thumbs button{width:38px}
+  .pm-info{padding:10px 18px 0;overflow:visible}
   .pm-info .eyebrow{display:none}
-  .pm-info h3{font-size:26px}
+  .pm-info h3{font-size:24px}
   .pm-price{margin-top:2px;font-size:19px}
-  .pm-label{margin-top:16px}
-  .pm-sizes+.pm-label{margin-top:16px}
+  .pm-label{margin-top:12px}
+  .pm-sizes+.pm-label{margin-top:12px}
+  .pm-size{padding:11px 4px 8px}
+  .pm-check{margin-top:14px;padding:16px 12px 14px;gap:8px}
+  .pm-check-txt{font-size:17px}
   .pm-msg{min-height:1.2em;margin-top:8px}
   .pm-cta{position:sticky;bottom:0;margin:0 -20px;padding:12px 20px calc(14px + env(safe-area-inset-bottom));background:var(--cream);box-shadow:0 -12px 20px -14px rgba(23,18,15,.35)}
   .cart-fab{top:12px;right:12px;width:46px;height:46px}
