@@ -68,6 +68,7 @@
               field('apt', 'דירה / קומה', 'text', 'autocomplete="address-line2"') +
               field('zip', 'מיקוד', 'text', 'inputmode="numeric" autocomplete="postal-code"') +
             '</div>' +
+            '<p class="co-zip-help">לא בטוחה מה המיקוד? <a href="https://doar.israelpost.co.il/locatezip" target="_blank" rel="noopener">איתור מיקוד באתר דואר ישראל</a></p>' +
           '</div>' +
           '<label class="kd-field"><textarea name="notes" placeholder="קוד לבניין, שעות נוחות וכו\'"></textarea><span>הערות למשלוח</span></label>' +
           '<fieldset class="co-fieldset"><legend>אופן התשלום</legend>' +
@@ -123,7 +124,11 @@
       var addr = ship.needsAddress
         ? [v('street'), v('apt'), v('city'), v('zip')].filter(Boolean).join(', ')
         : 'איסוף עצמי';
+      var dressNames = lines.map(function (l) { return l.product.name; })
+        .filter(function (n, i, a) { return a.indexOf(n) === i; }).join(', ');
       var message = [
+        'הזמנה ' + num,
+        'פריטים: ' + items,
         'סה"כ ' + money(total) + (ship.price ? ' (כולל משלוח ' + money(ship.price) + ')' : ''),
         'קבלה: ' + ship.label,
         'כתובת: ' + addr,
@@ -136,7 +141,7 @@
       msg.textContent = 'משריינת את ההזמנה...';
 
       var send = window.KedamTracker
-        ? KedamTracker.sendLead({ name: v('name'), phone: phone, dress: 'הזמנה ' + num + ': ' + items, message: message })
+        ? KedamTracker.sendLead({ name: v('name'), phone: phone, dress: dressNames, message: message })
         : Promise.reject(new Error('no tracker'));
 
       send.then(function () {
