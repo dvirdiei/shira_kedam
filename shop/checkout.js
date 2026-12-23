@@ -1,6 +1,5 @@
 /* ===== דף שריון ההזמנה: סיכום הסל, פרטי משלוח, בחירת אופן תשלום ושליחת ההזמנה =====
-   ההזמנה נשלחת כרגע לטופס הפניות (שמלה = הפריטים, הודעה = סכום, כתובת ותשלום),
-   עד שייפתח טופס Google נפרד להזמנות. */
+   ההזמנה נשלחת לטופס ההזמנות (ההגדרות שלו ב-analytics/tracker.js), נפרד מטופס הפניות של צור קשר. */
 (function () {
   'use strict';
 
@@ -120,28 +119,28 @@
       if (!lines.length) return renderEmpty();
       var num = orderNumber();
       var total = Cart.subtotal() + ship.price;
-      var items = lines.map(function (l) { return l.product.name + ' (' + l.size + ') ×' + l.qty; }).join(', ');
       var addr = ship.needsAddress
         ? [v('street'), v('apt'), v('city'), v('zip')].filter(Boolean).join(', ')
-        : 'איסוף עצמי';
-      var dressNames = lines.map(function (l) { return l.product.name; })
-        .filter(function (n, i, a) { return a.indexOf(n) === i; }).join(', ');
-      var message = [
-        'הזמנה ' + num,
-        'פריטים: ' + items,
-        'סה"כ ' + money(total) + (ship.price ? ' (כולל משלוח ' + money(ship.price) + ')' : ''),
-        'קבלה: ' + ship.label,
-        'כתובת: ' + addr,
-        'תשלום: ' + pay.label,
-        v('notes') ? 'הערות: ' + v('notes') : ''
-      ].filter(Boolean).join(' | ');
+        : '';
+      // שורה אחת להזמנה. השמלות והמידות באותו סדר, כדי שיהיה קל לקרוא אותן זו מול זו
+      var order = {
+        id:        num,
+        name:      v('name'),
+        phone:     phone,
+        order:     lines.map(function (l) { return l.product.name + ' ×' + l.qty; }).join(', '),
+        size:      lines.map(function (l) { return l.size; }).join(', '),
+        pay:       total,
+        address:   ship.label + (ship.price ? ' (' + money(ship.price) + ')' : '') + (addr ? ': ' + addr : ''),
+        payMethod: pay.label,
+        notes:     v('notes')
+      };
 
       var btn = form.querySelector('[type=submit]');
       btn.disabled = true;
       msg.textContent = 'משריינת את ההזמנה...';
 
       var send = window.KedamTracker
-        ? KedamTracker.sendLead({ name: v('name'), phone: phone, dress: dressNames, message: message })
+        ? KedamTracker.sendOrder(order)
         : Promise.reject(new Error('no tracker'));
 
       send.then(function () {
