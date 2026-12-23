@@ -128,11 +128,21 @@
         '<div class="eyebrow">קולקציית קדם</div>' +
         '<h3 id="pm-title"></h3>' +
         '<div class="pm-price"></div>' +
-        '<div class="pm-label">בחירת מידה</div>' +
-        '<div class="pm-sizes" role="radiogroup" aria-label="מידה"></div>' +
-        '<div class="pm-label">כמות</div>' +
-        '<div class="cd-qty pm-qty" role="group" aria-label="כמות">' +
-          '<button type="button" data-q="1" aria-label="הוספת יחידה">+</button><output>1</output><button type="button" data-q="-1" aria-label="הורדת יחידה">−</button>' +
+        '<div class="pm-picker">' +
+          '<div class="pm-label">בחירת מידה</div>' +
+          '<div class="pm-sizes" role="radiogroup" aria-label="מידה"></div>' +
+          '<div class="pm-label">כמות</div>' +
+          '<div class="cd-qty pm-qty" role="group" aria-label="כמות">' +
+            '<button type="button" data-q="1" aria-label="הוספת יחידה">+</button><output>1</output><button type="button" data-q="-1" aria-label="הורדת יחידה">−</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="pm-check" role="status" aria-live="polite" hidden>' +
+          '<svg class="pm-stitch" viewBox="0 0 180 48" aria-hidden="true">' +
+            '<path class="st-line" d="M10 30 C 42 12, 74 40, 108 24 S 150 22, 160 18"/>' +
+            '<g class="st-needle"><line x1="160" y1="4" x2="160" y2="30"/><ellipse cx="160" cy="8" rx="1.6" ry="3"/></g>' +
+          '</svg>' +
+          '<p class="pm-check-txt"></p>' +
+          '<div class="pm-check-bar"><i></i></div>' +
         '</div>' +
         '<p class="pm-msg" aria-live="polite"></p>' +
         '<div class="pm-cta"><button class="kb fill pm-add" type="button">הוספה לסל</button></div>' +
@@ -144,6 +154,10 @@
   var pmSizes = pm.querySelector('.pm-sizes');
   var pmMsg = pm.querySelector('.pm-msg');
   var pmQty = pm.querySelector('.pm-qty');
+  var pmPicker = pm.querySelector('.pm-picker');
+  var pmCheck = pm.querySelector('.pm-check');
+  var pmCheckTxt = pm.querySelector('.pm-check-txt');
+  var pmAdd = pm.querySelector('.pm-add');
   var current = null, chosenSize = null, qty = 1, slideObserver = null;
 
   // כמות: מתחילה ב-1, ולא עוברת את מה שנשאר במלאי (פחות מה שכבר בסל)
@@ -204,6 +218,11 @@
       slides.forEach(function (s) { slideObserver.observe(s); });
     }
 
+  }
+
+  function renderSizes(p) {
+    chosenSize = null;
+    setQty(1);
     pmSizes.innerHTML = S.sizes.map(function (sz) {
       var left = p.stock[sz] || 0;
       return '<button type="button" class="pm-size" role="radio" aria-checked="false" data-size="' + sz + '"' + (left ? '' : ' disabled') + '>' +
@@ -250,11 +269,59 @@
   })();
   pm.addEventListener('click', function (e) { if (e.target === pm) closeLayer(pm); });
 
+  // ---------- בדיקת מלאי עדכני בפתיחת שמלה ----------
+  var CHECK = {
+    minMs: 3000,   // מסך הטעינה מוצג לפחות כך, כדי שהמלאי העדכני יגיע לפני בחירת מידה
+    messages: ['בודקות מה נשאר על המדף…', 'סופרות את המידות…', 'מוודאות שהשמלה מחכה לך…', 'עוד רגע קט…'],
+    offline: 'לא הצלחנו לבדוק מלאי עדכני כרגע. הזמינות תאומת בשריון ההזמנה.'
+  };
+  var checkToken = 0, msgTimer = null;
+
+  function startCheck() {
+    pmPicker.hidden = true;
+    pmCheck.hidden = false;
+    pmAdd.disabled = true;
+    pmAdd.textContent = 'בודקות מלאי…';
+    pmMsg.textContent = '';
+    var bar = pmCheck.querySelector('.pm-check-bar');
+    bar.innerHTML = '<i style="animation-duration:' + CHECK.minMs + 'ms"></i>';
+    var i = 0;
+    pmCheckTxt.textContent = CHECK.messages[0];
+    clearInterval(msgTimer);
+    msgTimer = setInterval(function () {
+      i = Math.min(i + 1, CHECK.messages.length - 1);
+      pmCheckTxt.classList.add('fade');
+      setTimeout(function () { pmCheckTxt.textContent = CHECK.messages[i]; pmCheckTxt.classList.remove('fade'); }, 220);
+      if (i === CHECK.messages.length - 1) clearInterval(msgTimer);
+    }, Math.max(900, CHECK.minMs / CHECK.messages.length));
+  }
+  function endCheck(note) {
+    clearInterval(msgTimer);
+    pmCheck.hidden = true;
+    pmPicker.hidden = false;
+    pmAdd.disabled = false;
+    pmAdd.textContent = 'הוספה לסל';
+    pmMsg.textContent = note || '';
+  }
+
   function openProduct(id) {
     var p = product(id);
     if (!p) return;
     renderProduct(p);
     openLayer(pm, pm.querySelector('.pm-close'));
+    if (!window.KedamAPI) { renderSizes(p); return; }
+
+    var token = ++checkToken;
+    startCheck();
+    var minWait = new Promise(function (r) { setTimeout(r, CHECK.minMs); });
+    var fresh = KedamAPI.fetchInventory(true).then(function () { return true; }, function () { return false; });
+    Promise.all([fresh, minWait]).then(function (res) {
+      if (token !== checkToken) return;     // נפתחה בינתיים שמלה אחרת
+      var latest = product(id);
+      pm.querySelector('.pm-price').textContent = money(latest.price);
+      renderSizes(latest);
+      endCheck(res[0] ? '' : CHECK.offline);
+    });
   }
 
   // ---------- כפתור הסל ----------
@@ -349,6 +416,18 @@
   // הסל מתעדכן גם אם שונה בלשונית אחרת
   window.addEventListener('storage', function (e) { if (e.key === CART_KEY) renderCart(); });
 
+  // כרטיסי הקולקציה: מחיר מהנתונים, ושמלה שסומנה "לא" ב"מוצג באתר" מוסתרת
+  function syncCards() {
+    document.querySelectorAll('[data-price-for]').forEach(function (e) {
+      var p = product(e.getAttribute('data-price-for'));
+      if (p) e.textContent = money(p.price);
+    });
+    document.querySelectorAll('[data-product]').forEach(function (card) {
+      var p = product(card.getAttribute('data-product'));
+      card.hidden = !!(p && p.visible === false);
+    });
+  }
+
   // ---------- חיבור לדף ----------
   function init() {
     document.body.appendChild(fab);
@@ -356,11 +435,8 @@
     document.body.appendChild(pm);
     renderCart();
 
-    // מחירים בכרטיסי הקולקציה נלקחים מהנתונים
-    document.querySelectorAll('[data-price-for]').forEach(function (e) {
-      var p = product(e.getAttribute('data-price-for'));
-      if (p) e.textContent = money(p.price);
-    });
+    syncCards();
+    document.addEventListener('kedam:inventory', function () { syncCards(); renderCart(); });
     document.querySelectorAll('[data-product]').forEach(function (card) {
       card.addEventListener('click', function (e) {
         e.preventDefault();

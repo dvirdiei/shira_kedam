@@ -95,6 +95,8 @@
     }
     form.addEventListener('change', function (e) { if (e.target.name === 'ship') syncShipping(); });
     syncShipping();
+    // מחירים עדכניים מהשרת: מעדכנים את הסיכום
+    document.addEventListener('kedam:inventory', function () { if (root.contains(form)) syncShipping(); });
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
