@@ -5,10 +5,10 @@
    בכל פעם שמגיעה תשובה לאחד הטפסים, נשלח מייל עם כל הפרטים.
    שורות של טופס הביקורים לא שולחות מייל.
 
-   הפעלה ראשונה (פעם אחת בלבד): לבחור בעורך את הפונקציה setup וללחוץ "הפעלה".
+   הפעלה ראשונה (פעם אחת בלבד): לבחור בעורך את הפונקציה setupNotifications וללחוץ "הפעלה".
    Google יבקש אישור הרשאות, ואז יגיע מייל בדיקה.
 
-   כתובת המייל לא כתובה בקוד (המאגר ציבורי): המייל נשלח לחשבון שהפעיל את setup.
+   כתובת המייל לא כתובה בקוד (המאגר ציבורי): המייל נשלח לחשבון שהפעיל את setupNotifications.
    אפשר להוסיף נמענים: הגדרות הפרויקט ← מאפייני סקריפט ← NOTIFY_EMAILS (כתובות מופרדות בפסיק). */
 
 var CONFIG = {
@@ -23,7 +23,7 @@ var CONFIG = {
 var HANDLER = 'onKedemFormSubmit';
 
 /** הפעלה ראשונה: מתקין את הטריגר (בלי כפילויות) ושולח מייל בדיקה */
-function setup() {
+function setupNotifications() {
   var ss = SpreadsheetApp.getActive();
   ScriptApp.getProjectTriggers().forEach(function (t) {
     if (t.getHandlerFunction() === HANDLER) ScriptApp.deleteTrigger(t);
