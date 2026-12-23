@@ -74,8 +74,7 @@
           '<button class="kb fill" type="submit">שריון ההזמנה</button>' +
           '<label class="co-hp" aria-hidden="true">אתר<input type="text" name="website" tabindex="-1" autocomplete="off"></label>' +
           '<div class="co-busy" role="status" aria-live="polite" hidden>' +
-            '<svg class="pm-stitch" viewBox="0 0 180 48" aria-hidden="true"><path class="st-line" d="M10 30 C 42 12, 74 40, 108 24 S 150 22, 160 18"/>' +
-            '<g class="st-needle"><line x1="160" y1="4" x2="160" y2="30"/><ellipse cx="160" cy="8" rx="1.6" ry="3"/></g></svg>' +
+            shop.cutSvg +
             '<p class="co-busy-txt"></p>' +
           '</div>' +
         '</form>' +

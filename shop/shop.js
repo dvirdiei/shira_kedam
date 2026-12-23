@@ -91,7 +91,19 @@
     onChange: function (fn) { listeners.push(fn); }
   };
 
-  window.KedamShop = { data: S, product: product, money: money, esc: esc, cart: Cart };
+  // אנימציית טעינה אחת לכל האתר: מספריים שגוזרות לאורך קו מקווקו ישר
+  var CUT_SVG =
+    '<svg class="pm-cut" viewBox="0 0 180 48" aria-hidden="true">' +
+      '<line class="ct-line" x1="10" y1="26" x2="170" y2="26"/>' +
+      '<g class="ct-slit"><path class="ct-gap" d="M170 26 H18"/><path class="ct-edge" d="M170 23.6 H18"/><path class="ct-edge" d="M170 28.4 H18"/></g>' +
+      '<g transform="translate(0 26)"><g class="ct-sc"><g transform="scale(1.3)">' +
+        '<g class="ct-a"><path class="ct-blade" d="M3 1.4 L-19 -0.5 L-6 -3.4 Z"/><path class="ct-arm" d="M2 1 L8 6"/><circle class="ct-ring" cx="11" cy="8.5" r="4.2"/></g>' +
+        '<g class="ct-b"><path class="ct-blade" d="M3 -1.4 L-19 0.5 L-6 3.4 Z"/><path class="ct-arm" d="M2 -1 L8 -6"/><circle class="ct-ring" cx="11" cy="-8.5" r="4.2"/></g>' +
+        '<circle class="ct-pin" r="1.5"/>' +
+      '</g></g></g>' +
+    '</svg>';
+
+  window.KedamShop = { cutSvg: CUT_SVG, data: S, product: product, money: money, esc: esc, cart: Cart };
 
   // דף שריון ההזמנה משתמש רק בסל, בלי הכפתור, המגירה וחלון השמלה
   if (document.documentElement.hasAttribute('data-checkout')) return;
@@ -139,10 +151,7 @@
           '</div>' +
         '</div>' +
         '<div class="pm-check" role="status" aria-live="polite" hidden>' +
-          '<svg class="pm-stitch" viewBox="0 0 180 48" aria-hidden="true">' +
-            '<path class="st-line" d="M10 30 C 42 12, 74 40, 108 24 S 150 22, 160 18"/>' +
-            '<g class="st-needle"><line x1="160" y1="4" x2="160" y2="30"/><ellipse cx="160" cy="8" rx="1.6" ry="3"/></g>' +
-          '</svg>' +
+          CUT_SVG +
           '<p class="pm-check-txt"></p>' +
           '<div class="pm-check-bar"><i></i></div>' +
         '</div>' +
