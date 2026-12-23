@@ -2,3 +2,5 @@ not-uploaded/
 .playwright-mcp/
 .mcp.json
 closet/
+.clasp.json
+.clasprc.json
