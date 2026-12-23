@@ -304,11 +304,41 @@
     pmMsg.textContent = note || '';
   }
 
-  function openProduct(id) {
+  // פתיחה: התמונה עפה מהכרטיס אל הגלריה, מהקשת של הכרטיס אל התמונה הגדולה
+  function flyIn(sourceEl, p) {
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var pic = sourceEl && sourceEl.querySelector('.pic');
+    if (reduce || !pic || !pm.animate || !p.images.length) return;
+    var from = pic.getBoundingClientRect();
+    if (!from.width || from.bottom < 0 || from.top > window.innerHeight) return;   // הכרטיס לא על המסך
+    pm.classList.add('pm-fly');
+    var to = pmTrack.getBoundingClientRect();
+    var img = document.createElement('img');
+    img.src = p.images[0];
+    img.alt = '';
+    img.className = 'pm-flyer';
+    img.style.left = to.left + 'px';
+    img.style.top = to.top + 'px';
+    img.style.width = to.width + 'px';
+    img.style.height = to.height + 'px';
+    document.body.appendChild(img);
+    var anim = img.animate([
+      { transform: 'translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px) scale(' + (from.width / to.width) + ',' + (from.height / to.height) + ')',
+        borderRadius: '50% 50% 8% 8% / 34% 34% 4% 4%' },
+      { transform: 'none', borderRadius: '16px' }
+    ], { duration: 560, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    anim.onfinish = function () {
+      pm.classList.remove('pm-fly');
+      img.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160 }).onfinish = function () { img.remove(); };
+    };
+  }
+
+  function openProduct(id, sourceEl) {
     var p = product(id);
     if (!p) return;
     renderProduct(p);
     openLayer(pm, pm.querySelector('.pm-close'));
+    flyIn(sourceEl, p);
     if (!window.KedamAPI) { renderSizes(p); return; }
 
     var token = ++checkToken;
@@ -440,7 +470,7 @@
     document.querySelectorAll('[data-product]').forEach(function (card) {
       card.addEventListener('click', function (e) {
         e.preventDefault();
-        openProduct(card.getAttribute('data-product'));
+        openProduct(card.getAttribute('data-product'), card);
       });
     });
   }
