@@ -28,22 +28,6 @@
     }
   };
 
-  // טופס 3: הזמנות (שריון הזמנה מדף התשלום). נפרד מטופס הפניות של צור קשר
-  var ORDERS_FORM = {
-    action: 'https://docs.google.com/forms/d/e/1FAIpQLSfHDPY1eBg9gW4MmhG6Wx1_uvkRb0xG23lhpIleFBb8u5LQcw/formResponse',
-    fields: {
-      name:      'entry.1920944765', // שם
-      phone:     'entry.243984015',  // טלפון
-      order:     'entry.399919056',  // הזמנה: השמלות והכמויות
-      size:      'entry.1199167344', // מידות, באותו סדר כמו השמלות
-      pay:       'entry.494960014',  // סכום לתשלום (מספר, כולל משלוח)
-      address:   'entry.274497612',  // כתובת ואופן קבלה
-      payMethod: 'entry.1352106117', // אופן תשלום
-      notes:     'entry.1061812049', // הערות
-      id:        'entry.515722915'   // מספר הזמנה
-    }
-  };
-
   // שמות ה-Cookies בדפדפן (ללא פרטים מזהים כמו שם או טלפון)
   var COOKIE_CONSENT = 'kd_consent';
   var COOKIE_UID     = 'kd_uid';
@@ -321,15 +305,6 @@
     return postForm(LEADS_FORM.action, data);
   }
 
-  // שליחת הזמנה לטופס ההזמנות
-  function sendOrder(f) {
-    var data = {};
-    Object.keys(ORDERS_FORM.fields).forEach(function (k) {
-      data[ORDERS_FORM.fields[k]] = k === 'phone' ? normalizePhone(f.phone) : (f[k] == null ? '' : String(f[k]));
-    });
-    return postForm(ORDERS_FORM.action, data);
-  }
-
   // ===== 2. חיבור טופס צור קשר (#f) לטופס הפניות =====
   function bindContactForm() {
     var form = document.getElementById('f');
@@ -427,7 +402,8 @@
   window.KedamTracker = {
     event: trackEvent,
     sendLead: sendLead,
-    sendOrder: sendOrder,
+    // המזהה האנונימי של המבקרת, רק אם אישרה Cookies (כדי לקשר הזמנה לביקורים)
+    visitorId: function () { return hasConsent() ? getOrCreateUid() : ''; },
     normalizePhone: normalizePhone
   };
 

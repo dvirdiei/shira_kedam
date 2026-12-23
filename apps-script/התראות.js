@@ -67,23 +67,35 @@ function onKedemFormSubmit(e) {
     ? 'קדם · הזמנה חדשה' + (orderId ? ' ' + orderId : '') + (name ? ' · ' + name : '')
     : 'קדם · פנייה חדשה' + (name ? ' מ' + name : '');
 
-  var rows = headers.map(function (h, i) {
-    if (!h || values[i] === '') return '';
-    return '<tr><td style="padding:8px 12px;color:#6B4630;white-space:nowrap;vertical-align:top;border-bottom:1px solid #E6DCCB">' + esc_(h) +
-      '</td><td style="padding:8px 12px;border-bottom:1px solid #E6DCCB">' + esc_(values[i]) + '</td></tr>';
+  sendDetailsEmail_({
+    subject: subject,
+    heading: isOrder ? 'הזמנה חדשה שוריינה' : 'פנייה חדשה מצור קשר',
+    pairs: headers.map(function (h, i) { return [h, values[i]]; }),
+    name: name,
+    phone: phone,
+    sheet: sheet
+  });
+}
+
+/** מייל עם טבלת פרטים, כפתור וואטסאפ ללקוחה וכפתור לגיליון. משמש גם את השרת (שריונים) */
+function sendDetailsEmail_(o) {
+  var rows = o.pairs.map(function (pv) {
+    if (!pv[0] || pv[1] === '' || pv[1] == null) return '';
+    return '<tr><td style="padding:8px 12px;color:#6B4630;white-space:nowrap;vertical-align:top;border-bottom:1px solid #E6DCCB">' + esc_(pv[0]) +
+      '</td><td style="padding:8px 12px;border-bottom:1px solid #E6DCCB">' + esc_(pv[1]) + '</td></tr>';
   }).join('');
 
-  var wa = whatsappLink_(phone);
+  var wa = whatsappLink_(o.phone);
   var buttons =
-    (wa ? button_(wa, 'וואטסאפ ל' + (name || 'לקוחה')) : '') +
-    button_(SpreadsheetApp.getActive().getUrl() + '#gid=' + sheet.getSheetId(), 'פתיחת הגיליון');
+    (wa ? button_(wa, 'וואטסאפ ל' + (o.name || 'לקוחה')) : '') +
+    button_(SpreadsheetApp.getActive().getUrl() + (o.sheet ? '#gid=' + o.sheet.getSheetId() : ''), 'פתיחת הגיליון');
 
   MailApp.sendEmail({
     to: recipients_(),
     name: CONFIG.fromName,
-    subject: subject,
+    subject: o.subject,
     htmlBody: wrap_(
-      '<h2 style="margin:0 0 14px;font-weight:500;color:#2A201A">' + (isOrder ? 'הזמנה חדשה שוריינה' : 'פנייה חדשה מצור קשר') + '</h2>' +
+      '<h2 style="margin:0 0 14px;font-weight:500;color:#2A201A">' + esc_(o.heading) + '</h2>' +
       '<table style="border-collapse:collapse;width:100%;font-size:15px">' + rows + '</table>' +
       '<div style="margin-top:18px">' + buttons + '</div>')
   });

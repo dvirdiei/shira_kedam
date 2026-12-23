@@ -11,12 +11,6 @@
   function shippingById(id) {
     return S.shipping.filter(function (s) { return s.id === id; })[0] || S.shipping[0];
   }
-  function orderNumber() {
-    var d = new Date();
-    var p = function (n) { return (n < 10 ? '0' : '') + n; };
-    return 'KD-' + p(d.getMonth() + 1) + p(d.getDate()) + '-' + Math.floor(100 + Math.random() * 900);
-  }
-
   function renderEmpty() {
     root.innerHTML = '<div class="co-card co-empty"><p>הסל ריק כרגע</p><a class="kb fill" href="index.html#collection">לקולקציה</a></div>';
   }
@@ -78,6 +72,12 @@
           '<p class="cd-note">שריון ההזמנה אינו חיוב. נחזור אלייך לתיאום התשלום והמשלוח.</p>' +
           '<p class="co-msg" aria-live="polite"></p>' +
           '<button class="kb fill" type="submit">שריון ההזמנה</button>' +
+          '<label class="co-hp" aria-hidden="true">אתר<input type="text" name="website" tabindex="-1" autocomplete="off"></label>' +
+          '<div class="co-busy" role="status" aria-live="polite" hidden>' +
+            '<svg class="pm-stitch" viewBox="0 0 180 48" aria-hidden="true"><path class="st-line" d="M10 30 C 42 12, 74 40, 108 24 S 150 22, 160 18"/>' +
+            '<g class="st-needle"><line x1="160" y1="4" x2="160" y2="30"/><ellipse cx="160" cy="8" rx="1.6" ry="3"/></g></svg>' +
+            '<p class="co-busy-txt"></p>' +
+          '</div>' +
         '</form>' +
         '<aside class="co-card co-summary">' + renderSummary(firstShip) + '</aside>' +
       '</div>';
@@ -119,46 +119,69 @@
 
       var lines = Cart.lines();
       if (!lines.length) return renderEmpty();
-      var num = orderNumber();
-      var total = Cart.subtotal() + ship.price;
-      var addr = ship.needsAddress
-        ? [v('street'), v('apt'), v('city'), v('zip')].filter(Boolean).join(', ')
-        : '';
-      // שורה אחת להזמנה. השמלות והמידות באותו סדר, כדי שיהיה קל לקרוא אותן זו מול זו
-      var order = {
-        id:        num,
-        name:      v('name'),
-        phone:     phone,
-        order:     lines.map(function (l) { return l.product.name + ' ×' + l.qty; }).join(', '),
-        size:      lines.map(function (l) { return l.size; }).join(', '),
-        pay:       total,
-        address:   ship.label + (ship.price ? ' (' + money(ship.price) + ')' : '') + (addr ? ': ' + addr : ''),
-        payMethod: pay.label,
-        notes:     v('notes')
+      if (!window.KedamAPI) { msg.textContent = 'לא הצלחנו לשריין כרגע, נסי שוב בעוד רגע'; return; }
+
+      // לשרת נשלחים רק הפריטים והפרטים. המחיר והמלאי נבדקים ומחושבים בשרת
+      var payload = {
+        items:   lines.map(function (l) { return { id: l.id, size: l.size, qty: l.qty }; }),
+        name:    v('name'),
+        phone:   phone,
+        ship:    ship.id,
+        pay:     pay.id,
+        address: { city: v('city'), street: v('street'), apt: v('apt'), zip: v('zip') },
+        notes:   v('notes'),
+        uid:     window.KedamTracker && KedamTracker.visitorId ? KedamTracker.visitorId() : '',
+        website: F.website ? F.website.value : ''
       };
 
       var btn = form.querySelector('[type=submit]');
       btn.disabled = true;
-      msg.textContent = 'משריינת את ההזמנה...';
+      msg.textContent = '';
+      busy(true);
 
-      var send = window.KedamTracker
-        ? KedamTracker.sendOrder(order)
-        : Promise.reject(new Error('no tracker'));
-
-      send.then(function () {
-        if (window.KedamTracker) KedamTracker.event('שלחה הזמנה ' + num, false);
-        Cart.clear();
-        root.innerHTML = '<div class="co-card co-done"><h2>תודה, ההזמנה שוריינה</h2>' +
-          '<p class="co-num">מספר הזמנה: <b>' + num + '</b></p>' +
-          '<p>סה"כ לתשלום: ' + money(total) + ' · תשלום ב' + esc(pay.label) + '</p>' +
-          '<p>השמלות שמורות עבורך. נחזור אלייך בהקדם לתיאום התשלום והמשלוח.</p>' +
-          '<a class="kb line" href="index.html">חזרה לאתר</a></div>';
-        window.scrollTo(0, 0);
-      }).catch(function () {
+      KedamAPI.reserve(payload).then(function (res) {
+        busy(false);
+        if (res.ok) {
+          if (window.KedamTracker) KedamTracker.event('שלחה הזמנה ' + res.orderId, false);
+          Cart.clear();
+          root.innerHTML = '<div class="co-card co-done"><h2>תודה, ההזמנה שוריינה</h2>' +
+            '<p class="co-num">מספר הזמנה: <b>' + esc(res.orderId) + '</b></p>' +
+            '<p>סה"כ לתשלום: ' + money(res.total) + ' · תשלום ב' + esc(pay.label) + '</p>' +
+            '<p>השמלות שמורות עבורך. נחזור אלייך בהקדם לתיאום התשלום והמשלוח.</p>' +
+            '<a class="kb line" href="index.html">חזרה לאתר</a></div>';
+          window.scrollTo(0, 0);
+          return;
+        }
         btn.disabled = false;
-        msg.textContent = 'אירעה שגיאה בשליחה, נסי שוב בעוד רגע';
+        if (res.error === 'stock') {
+          // המלאי כבר התעדכן מהתשובה. מתאימים את הסל ומסבירים מה השתנה
+          var notes = (res.problems || []).map(function (pr) {
+            var p = shop.product(pr.id);
+            Cart.setQty(pr.id, pr.size, pr.available);
+            var nm = p ? p.name : pr.id;
+            return pr.available
+              ? nm + ' במידה ' + pr.size + ': נשארו רק ' + pr.available + ', עדכנו את הכמות בסל'
+              : nm + ' במידה ' + pr.size + ': אזלה בינתיים, הוסרה מהסל';
+          });
+          if (!Cart.lines().length) { renderEmpty(); return; }
+          syncShipping();
+          msg.textContent = notes.join('. ') + '. אפשר לשריין שוב.';
+          return;
+        }
+        msg.textContent = ({
+          invalid: 'חלק מהפרטים לא תקינים. נא לבדוק את השם, הטלפון והכתובת ולנסות שוב.',
+          busy: 'יש עומס רגעי. נסי שוב בעוד כמה שניות.',
+          rate_limited: 'נשלחו כבר כמה שריונים מהמספר הזה בשעה האחרונה. לשריון נוסף כתבי לנו דרך צור קשר.'
+        })[res.error] || 'לא הצלחנו לשריין כרגע. הסל שלך נשמר, נסי שוב בעוד רגע.';
       });
     });
+
+    // מסך המתנה בזמן השריון, באותו עיצוב כמו בדיקת המלאי בחלון השמלה
+    function busy(on) {
+      var el = form.querySelector('.co-busy');
+      el.hidden = !on;
+      if (on) el.querySelector('.co-busy-txt').textContent = 'שומרות לך את השמלות…';
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderForm);

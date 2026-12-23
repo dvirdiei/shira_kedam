@@ -161,6 +161,11 @@ body>*{transition:translate .45s cubic-bezier(.2,.7,.2,1)}
 .co-zip-help{margin-top:8px;font-size:13.5px;color:var(--clay)}
 .co-zip-help a{color:var(--machine);font-weight:400;text-underline-offset:3px}
 .co-msg{min-height:1.4em;font-size:14px;color:#9a4b2f}
+.co-form{position:relative}
+.co-hp{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.co-busy{position:absolute;inset:0;z-index:5;display:grid;place-content:end center;padding-bottom:70px;justify-items:center;gap:10px;border-radius:20px;background:rgba(244,236,223,.95)}
+.co-busy[hidden]{display:none}
+.co-busy-txt{font-family:'Frank Ruhl Libre',serif;font-size:21px;color:var(--brown)}
 .co-summary{position:sticky;top:20px}
 .co-lines{list-style:none;padding:0;margin:0}
 .co-line{display:grid;grid-template-columns:60px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(139,94,60,.16)}
