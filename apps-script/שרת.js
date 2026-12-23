@@ -27,7 +27,7 @@ var SHOP = {
   },
   payments: { bit: 'ביט', paybox: 'פייבוקס', self: 'תיאום תשלום עצמאי' },
   maxItemsPerOrder: 10,
-  maxQtyPerLine: 10,
+  maxQtyPerLine: 50,          // יותר מזה בשורה אחת: השרת מחזיר שגיאה ברורה (לא חותך בשקט)
   maxOrdersPerPhonePerHour: 5,
   orderHeaders: ['מספר הזמנה', 'תאריך', 'סטטוס', 'שם', 'טלפון', 'פריטים', 'מידות', 'סה"כ', 'קבלה', 'כתובת',
                  'תשלום מועדף', 'הערות', 'מזהה מבקרת', 'פריטים (מערכת)']
@@ -162,9 +162,11 @@ function reserve_(b) {
     var qty = Math.floor(Number(it && it.qty) || 0);
     if (!id || !INVENTORY.sizePattern.test(size) || qty < 1) return;
     var key = id + '|' + size;
-    want[key] = Math.min(SHOP.maxQtyPerLine, (want[key] || 0) + qty);
+    want[key] = (want[key] || 0) + qty;
   });
   if (!Object.keys(want).length) errors.push('items');
+  var tooMany = Object.keys(want).filter(function (k) { return want[k] > SHOP.maxQtyPerLine; });
+  if (tooMany.length) return { ok: false, error: 'too_many', max: SHOP.maxQtyPerLine };
   if (errors.length) return { ok: false, error: 'invalid', fields: errors };
 
   // הגבלה פשוטה נגד הצפה: כמה שריונים מאותו טלפון בשעה
