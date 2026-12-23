@@ -144,12 +144,14 @@
         if (res.ok) {
           if (window.KedamTracker) KedamTracker.event('שלחה הזמנה ' + res.orderId, false);
           Cart.clear();
+          playSent(res.orderId, function () {
           root.innerHTML = '<div class="co-card co-done"><h2>תודה, ההזמנה שוריינה</h2>' +
             '<p class="co-num">מספר הזמנה: <b>' + esc(res.orderId) + '</b></p>' +
             '<p>סה"כ לתשלום: ' + money(res.total) + ' · תשלום ב' + esc(pay.label) + '</p>' +
             '<p>השמלות שמורות עבורך. נחזור אלייך בהקדם לתיאום התשלום והמשלוח.</p>' +
             '<a class="kb line" href="index.html">חזרה לאתר</a></div>';
           window.scrollTo(0, 0);
+          });
           return;
         }
         btn.disabled = false;
@@ -176,6 +178,36 @@
         })[res.error] || 'לא הצלחנו לשריין כרגע. הסל שלך נשמר, נסי שוב בעוד רגע.';
       });
     });
+
+    // אנימציה אחרי שריון מוצלח: מכתב עם מספר ההזמנה נכנס למעטפה, נחתם ועף. רק אז מופיע אישור השריון
+    function playSent(orderId, done) {
+      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) { done(); return; }
+      var el = document.createElement('div');
+      el.className = 'kd-send';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      el.innerHTML =
+        '<div class="kd-env" aria-hidden="true">' +
+          '<div class="kd-env-back"></div>' +
+          '<div class="kd-letter"><b>' + esc(orderId) + '</b><i></i><i></i><i></i></div>' +
+          '<div class="kd-env-pocket"></div>' +
+          '<div class="kd-env-flap"></div>' +
+          '<div class="kd-env-seal">ק</div>' +
+        '</div>' +
+        '<p class="kd-send-txt">שולחות את ההזמנה…</p>';
+      document.body.appendChild(el);
+      var txt = el.querySelector('.kd-send-txt');
+      setTimeout(function () {
+        txt.style.opacity = '0';
+        setTimeout(function () { txt.textContent = 'ההזמנה בדרך אלינו ✓'; txt.style.opacity = '1'; }, 250);
+      }, 1700);
+      setTimeout(function () {
+        done();                                   // אישור השריון נבנה מאחורי השכבה
+        el.classList.add('out');
+        setTimeout(function () { el.remove(); }, 380);
+      }, 2700);
+    }
 
     // מסך המתנה בזמן השריון, באותו עיצוב כמו בדיקת המלאי בחלון השמלה
     function busy(on) {
