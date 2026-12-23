@@ -55,8 +55,10 @@
     // שורות הסל עם פרטי השמלה. שורות של שמלות שכבר לא קיימות מסוננות החוצה
     lines: function () {
       return read().map(function (it) {
-        var p = product(it.id);
-        return p ? { id: it.id, size: it.size, qty: it.qty, product: p, total: p.price * it.qty } : null;
+        var p = product(it && it.id);
+        var qty = Math.floor(Number(it && it.qty));
+        if (!p || S.sizes.indexOf(it.size) === -1 || !(qty > 0)) return null;   // רק מידות מוכרות וכמות תקינה
+        return { id: it.id, size: it.size, qty: qty, product: p, total: p.price * qty };
       }).filter(Boolean);
     },
     qtyOf: function (id, size) {

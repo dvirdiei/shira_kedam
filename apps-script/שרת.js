@@ -29,6 +29,8 @@ var SHOP = {
   maxItemsPerOrder: 10,
   maxQtyPerLine: 50,          // יותר מזה בשורה אחת: השרת מחזיר שגיאה ברורה (לא חותך בשקט)
   maxOrdersPerPhonePerHour: 5,
+  maxReservationsPerHour: 30,  // תקרה כללית לכל האתר. מעבר לה השרת עוצר ושולח לך מייל התראה (פעם בשעה)
+  minFillMs: 2500,             // מילוי טופס מהר מזה = כנראה בוט
   orderHeaders: ['מספר הזמנה', 'תאריך', 'סטטוס', 'שם', 'טלפון', 'פריטים', 'מידות', 'סה"כ', 'קבלה', 'כתובת',
                  'תשלום מועדף', 'הערות', 'מזהה מבקרת', 'פריטים (מערכת)']
 };
@@ -43,7 +45,8 @@ function doGet(e) {
     }
     return json_({ ok: false, error: 'unknown_action' });
   } catch (err) {
-    return json_({ ok: false, error: String(err && err.message || err) });
+    console.error('doGet failed', err);
+    return json_({ ok: false, error: /no_inventory_sheet/.test(String(err && err.message)) ? 'no_inventory_sheet' : 'server_error' });
   }
 }
 
@@ -132,7 +135,8 @@ function doPost(e) {
     if (body.action === 'reserve') return json_(reserve_(body));
     return json_({ ok: false, error: 'unknown_action' });
   } catch (err) {
-    return json_({ ok: false, error: 'server_error', detail: String(err && err.message || err) });
+    console.error('doPost failed', err);
+    return json_({ ok: false, error: 'server_error' });
   }
 }
 
@@ -169,11 +173,26 @@ function reserve_(b) {
   if (tooMany.length) return { ok: false, error: 'too_many', max: SHOP.maxQtyPerLine };
   if (errors.length) return { ok: false, error: 'invalid', fields: errors };
 
-  // הגבלה פשוטה נגד הצפה: כמה שריונים מאותו טלפון בשעה
+  // מלכודת זמן: בן אדם לא ממלא את כל הטופס בפחות משתיים וחצי שניות
+  if (!(Number(b.elapsed) >= SHOP.minFillMs)) return { ok: false, error: 'too_fast' };
+
+  // הגבלה נגד הצפה: לפי טלפון, וגם תקרה כללית לכל האתר
   var cache = CacheService.getScriptCache();
   var rlKey = 'rl_' + phone;
   var count = Number(cache.get(rlKey) || 0);
   if (!b.test && count >= SHOP.maxOrdersPerPhonePerHour) return { ok: false, error: 'rate_limited' };
+  var allCount = Number(cache.get('rl_all') || 0);
+  if (!b.test && allCount >= SHOP.maxReservationsPerHour) {
+    if (!cache.get('rl_all_alerted')) {
+      cache.put('rl_all_alerted', '1', 3600);
+      try {
+        MailApp.sendEmail({ to: recipients_(), name: CONFIG.fromName, subject: 'קדם · התראה: הרבה שריונים בשעה האחרונה',
+          htmlBody: wrap_('<p style="margin:0 0 10px">נקלטו ' + allCount + ' שריונים בשעה האחרונה, והאתר עוצר שריונים חדשים עד שהשעה תעבור.</p>' +
+            '<p style="margin:0">אם זה לא צפוי, כדאי לבדוק בלשונית "שריונים" אם יש הזמנות מזויפות.</p>') });
+      } catch (mailErr) {}
+    }
+    return { ok: false, error: 'busy' };
+  }
 
   // ---- 2. נעילה: שריון אחד בכל רגע, כדי ששתי לקוחות לא יקחו את אותה יחידה אחרונה ----
   var lock = LockService.getScriptLock();
@@ -208,7 +227,8 @@ function reserve_(b) {
     var total = subtotal + ship.price;
 
     // מצב בדיקה: כל הבדיקות עברו, אבל לא כותבים, לא מורידים מלאי ולא שולחים מייל
-    if (b.test) return { ok: true, test: true, orderId: 'TEST', total: total, items: lines.map(publicLine_) };
+    if (b.test) return { ok: true, test: true, orderId: 'TEST', total: total, items: lines.map(publicLine_),
+                         stored: { name: cell_(name), notes: cell_(clean_(b.notes, 400)) } };
 
     // ---- 4. הורדת מלאי ורישום השריון ----
     lines.forEach(function (l) { sheet.getRange(l.row, l.col).setValue(l.left); });
@@ -220,15 +240,15 @@ function reserve_(b) {
     order = {
       id: orderId, name: name, phone: phone, total: total, sheet: orders,
       row: [
-        orderId, now, 'שוריינה', name, phone,
-        lines.map(function (l) { return l.name + ' ×' + l.qty; }).join(', '),
+        orderId, now, 'שוריינה', cell_(name), cell_(phone),
+        cell_(lines.map(function (l) { return l.name + ' ×' + l.qty; }).join(', ')),
         lines.map(function (l) { return l.size; }).join(', '),
         total,
         ship.label + (ship.price ? ' (₪' + ship.price + ')' : ''),
-        address,
+        cell_(address),
         pay,
-        clean_(b.notes, 400),
-        clean_(b.uid, 40),
+        cell_(clean_(b.notes, 400)),
+        cell_(clean_(b.uid, 40)),
         JSON.stringify(lines.map(function (l) { return { id: l.id, size: l.size, qty: l.qty }; }))
       ]
     };
@@ -240,6 +260,7 @@ function reserve_(b) {
 
   // ---- 5. אחרי שחרור הנעילה: מייל ותשובה לאתר ----
   cache.put(rlKey, String(count + 1), 3600);
+  cache.put('rl_all', String(allCount + 1), 3600);
   try {
     sendDetailsEmail_({
       subject: 'קדם · הזמנה חדשה ' + order.id + ' · ' + order.name,
@@ -295,6 +316,12 @@ function publicShipping_() {
 }
 
 function publicLine_(l) { return { id: l.id, size: l.size, qty: l.qty, price: l.price }; }
+
+// טקסט שמגיע מבחוץ לא ייכתב לגיליון כנוסחה: ערך שמתחיל ב- = + - @ מקבל גרש בהתחלה (נשמר כטקסט)
+function cell_(v) {
+  var s = String(v == null ? '' : v);
+  return /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+}
 
 function clean_(v, max) {
   return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);

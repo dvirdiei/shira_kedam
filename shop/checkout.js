@@ -84,6 +84,7 @@
 
     var form = root.querySelector('form');
     var F = form.elements;
+    var formShownAt = Date.now();   // זמן מילוי הטופס נשלח לשרת (מלכודת נגד בוטים)
     var summary = root.querySelector('.co-summary');
     var address = root.querySelector('.co-address');
     var msg = root.querySelector('.co-msg');
@@ -131,7 +132,8 @@
         address: { city: v('city'), street: v('street'), apt: v('apt'), zip: v('zip') },
         notes:   v('notes'),
         uid:     window.KedamTracker && KedamTracker.visitorId ? KedamTracker.visitorId() : '',
-        website: F.website ? F.website.value : ''
+        website: F.website ? F.website.value : '',
+        elapsed: Date.now() - formShownAt
       };
 
       var btn = form.querySelector('[type=submit]');
@@ -174,6 +176,7 @@
           invalid: 'חלק מהפרטים לא תקינים. נא לבדוק את השם, הטלפון והכתובת ולנסות שוב.',
           busy: 'יש עומס רגעי. נסי שוב בעוד כמה שניות.',
           too_many: 'הכמות בשריון אחד גדולה מדי. להזמנה גדולה כתבי לנו דרך צור קשר.',
+          too_fast: 'נא לעבור על הפרטים ולנסות שוב בעוד רגע.',
           rate_limited: 'נשלחו כבר כמה שריונים מהמספר הזה בשעה האחרונה. לשריון נוסף כתבי לנו דרך צור קשר.'
         })[res.error] || 'לא הצלחנו לשריין כרגע. הסל שלך נשמר, נסי שוב בעוד רגע.';
       });
