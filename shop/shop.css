@@ -186,21 +186,32 @@ body>*{transition:translate .45s cubic-bezier(.2,.7,.2,1)}
 /* אחרי שריון מוצלח: מכתב נכנס למעטפה, הדש נסגר, חותם שעווה, והמעטפה עפה */
 .kd-send{position:fixed;inset:0;z-index:200;display:grid;place-content:center;justify-items:center;gap:30px;background:rgba(244,237,225,.97);transition:opacity .35s}
 .kd-send.out{opacity:0}
-.kd-env{position:relative;width:240px;height:150px;perspective:700px;animation:kdFly .7s cubic-bezier(.55,0,.75,.35) 1.8s forwards}
+.kd-env{position:relative;width:240px;height:150px;animation:kdFly .7s cubic-bezier(.55,0,.75,.35) 1.8s forwards}
 .kd-env-back{position:absolute;inset:0;border-radius:6px;background:#D9C19C;box-shadow:0 20px 34px -18px rgba(58,36,24,.55)}
 .kd-letter{position:absolute;left:18px;right:18px;top:-78px;height:122px;z-index:1;padding:14px 14px 0;display:grid;gap:9px;align-content:start;border-radius:4px;background:#FFFDF8;border:1px solid rgba(138,93,53,.25);animation:kdIn .65s cubic-bezier(.4,0,.6,1) .35s forwards}
 .kd-letter b{font-family:'Frank Ruhl Libre',serif;font-weight:500;font-size:15px;color:var(--machine);text-align:center}
 .kd-letter i{display:block;height:5px;border-radius:3px;background:rgba(138,93,53,.22)}
 .kd-letter i:nth-of-type(2){width:72%}
 .kd-letter i:nth-of-type(3){width:86%}
-.kd-env-pocket{position:absolute;inset:0;z-index:2;border-radius:6px;background:#EBDAC0;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
-.kd-env-flap{position:absolute;left:0;right:0;top:0;height:86px;z-index:0;background:#CDB38C;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transform:rotateX(180deg);animation:kdFlap .42s ease-out 1.02s forwards}
+.kd-env-pocket{position:absolute;inset:0;z-index:2;border-radius:6px;background:#EBDAC0;-webkit-clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
+/* הדש: שני חלקים במקום סיבוב תלת-ממדי (Safari מצייר סיבוב כזה לא טוב).
+   הדש הפתוח עומד מאחורי המכתב, ובזמן הסגירה מתחלף בדש קדמי שמתקפל למטה */
+.kd-env-flap{position:absolute;left:0;right:0;top:0;height:86px;background:#CDB38C;-webkit-clip-path:polygon(0 0,100% 0,50% 100%);clip-path:polygon(0 0,100% 0,50% 100%);-webkit-transform-origin:50% 0;transform-origin:50% 0}
+.kd-env-flap.open{z-index:0;transform:scaleY(-1);animation:kdHide 0s linear 1.02s forwards}
+.kd-env-flap.close{z-index:3;transform:scaleY(-1);opacity:0;animation:kdFold .42s ease-out 1.02s forwards}
 .kd-env-seal{position:absolute;left:50%;top:70px;width:36px;height:36px;margin-left:-18px;z-index:4;border-radius:50%;display:grid;place-items:center;background:var(--machine);border:2px solid var(--gold);color:#F4EDE1;font-family:'Frank Ruhl Libre',serif;font-size:19px;transform:scale(0);animation:kdSeal .32s cubic-bezier(.3,1.7,.6,1) 1.42s forwards}
 .kd-send-txt{font-family:'Frank Ruhl Libre',serif;font-size:21px;color:var(--brown);transition:opacity .25s}
 @keyframes kdIn{to{transform:translateY(102px)}}
-@keyframes kdFlap{0%{z-index:3;transform:rotateX(180deg)}100%{z-index:3;transform:rotateX(0)}}
+@keyframes kdHide{to{opacity:0}}
+@keyframes kdFold{0%{opacity:1;transform:scaleY(-1)}100%{opacity:1;transform:scaleY(1)}}
 @keyframes kdSeal{to{transform:scale(1)}}
 @keyframes kdFly{to{transform:translate(-230px,-170px) rotate(-14deg) scale(.5);opacity:0}}
+/* Reduce Motion: בלי תנועה, רק מעטפה סגורה וחתומה שמופיעה ונעלמת בעדינות */
+.kd-send.calm .kd-env,.kd-send.calm .kd-letter,.kd-send.calm .kd-env-flap,.kd-send.calm .kd-env-seal{animation:none}
+.kd-send.calm .kd-letter,.kd-send.calm .kd-env-flap.open{display:none}
+.kd-send.calm .kd-env-flap.close{opacity:1;transform:none}
+.kd-send.calm .kd-env-seal{transform:none}
+.kd-send.calm{animation:kdHide .3s ease reverse both}
 .co-summary{position:sticky;top:20px}
 .co-lines{list-style:none;padding:0;margin:0}
 .co-line{display:grid;grid-template-columns:60px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(139,94,60,.16)}

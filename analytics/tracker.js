@@ -371,7 +371,9 @@
         '.kd-cookie-btn.ok:hover{background:var(--clay,#6B4630)}' +
         '.kd-cookie-btn.no{background:transparent;color:var(--machine,#8A5D35);border:1px solid rgba(138,93,53,.55)}' +
         '.kd-cookie-btn.no:hover{background:#EFE6D6}' +
-        '@media(max-width:600px){.kd-cookie{flex-direction:column;text-align:center}.kd-cookie-txt strong{justify-content:center}.kd-cookie-actions{justify-content:center}}';
+        '@media(max-width:600px){.kd-cookie{flex-direction:column;text-align:center}.kd-cookie-txt strong{justify-content:center}.kd-cookie-actions{justify-content:center}}' +
+        // כל עוד הבאנר פתוח, מקום בתחתית הדף כדי שאפשר יהיה לגלול כפתורים אל מעליו
+        'html.kd-banner-open body{padding-bottom:240px}';
       document.head.appendChild(style);
     }
 
@@ -388,12 +390,14 @@
       '<button type="button" class="kd-cookie-btn ok" data-c="accepted">מאשרת</button>' +
       '<button type="button" class="kd-cookie-btn no" data-c="declined">לא תודה</button></div>';
     document.body.appendChild(banner);
+    document.documentElement.classList.add('kd-banner-open');
 
     banner.querySelectorAll('[data-c]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var choice = btn.getAttribute('data-c');
         setCookie(COOKIE_CONSENT, choice, 365);
         banner.remove();
+        document.documentElement.classList.remove('kd-banner-open');
         if (choice === 'accepted') trackVisit();
       });
     });

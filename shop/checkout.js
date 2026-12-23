@@ -182,9 +182,8 @@
     // אנימציה אחרי שריון מוצלח: מכתב עם מספר ההזמנה נכנס למעטפה, נחתם ועף. רק אז מופיע אישור השריון
     function playSent(orderId, done) {
       var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduce) { done(); return; }
       var el = document.createElement('div');
-      el.className = 'kd-send';
+      el.className = 'kd-send' + (reduce ? ' calm' : '');   // Reduce Motion: גרסה שקטה, בלי תנועה
       el.setAttribute('role', 'status');
       el.setAttribute('aria-live', 'polite');
       el.innerHTML =
@@ -192,7 +191,8 @@
           '<div class="kd-env-back"></div>' +
           '<div class="kd-letter"><b>' + esc(orderId) + '</b><i></i><i></i><i></i></div>' +
           '<div class="kd-env-pocket"></div>' +
-          '<div class="kd-env-flap"></div>' +
+          '<div class="kd-env-flap open"></div>' +
+          '<div class="kd-env-flap close"></div>' +
           '<div class="kd-env-seal">ק</div>' +
         '</div>' +
         '<p class="kd-send-txt">שולחות את ההזמנה…</p>';
